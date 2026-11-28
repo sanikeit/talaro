@@ -10,17 +10,24 @@ const { mercurDashboardPlugin } = require('@mercurjs/dashboard-sdk/vite')
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN || env.RAILWAY_PUBLIC_DOMAIN
   // Baked into the panel at build time. For a backend-served production build
-  // (e.g. Medusa Cloud) set it to the deployed backend origin so API calls are
+  // (e.g. Railway, Medusa Cloud) set it to the deployed backend origin so API calls are
   // same-origin; it defaults to http://localhost:9000 for development.
-  const backendUrl = env.VITE_MERCUR_BACKEND_URL || env.MERCUR_BACKEND_URL
+  const backendUrl =
+    env.VITE_MERCUR_BACKEND_URL ||
+    env.MERCUR_BACKEND_URL ||
+    (railwayDomain ? `https://${railwayDomain}` : undefined) ||
+    (mode === 'production' || process.env.NODE_ENV === 'production'
+      ? 'https://talaro-production.up.railway.app'
+      : 'http://localhost:9000')
 
   return {
     plugins: [
       react(),
       mercurDashboardPlugin({
         medusaConfigPath: '../../packages/api/medusa-config.ts',
-        ...(backendUrl ? { backendUrl } : {}),
+        backendUrl,
       }),
     ],
   }

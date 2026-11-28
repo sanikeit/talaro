@@ -60,7 +60,10 @@ module.exports = withMercur({
               // The local provider bakes this into every uploaded file URL.
               // It must be the publicly reachable origin in production, or
               // images resolve to localhost and render broken.
-              backend_url: process.env.FILE_BACKEND_URL || 'http://localhost:9000/static',
+              backend_url:
+                process.env.FILE_BACKEND_URL ||
+                (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}/static` : undefined) ||
+                (process.env.NODE_ENV === 'production' ? 'https://talaro-production.up.railway.app/static' : 'http://localhost:9000/static'),
             },
           },
         ],
