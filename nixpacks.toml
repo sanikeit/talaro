@@ -9,4 +9,4 @@ cmds = ["bun install"]
 cmds = ["bun run build"]
 
 [start]
-cmd = "cd packages/api && bun x medusa db:migrate && bun run start"
+cmd = "cd packages/api && bun run start"
