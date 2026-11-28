@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "storefront": {
+      "root": "apps/storefront",
+      "framework": "nextjs"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/seller",
+      "destination": "https://talaro-production.up.railway.app/seller",
+      "permanent": false
+    },
+    {
+      "source": "/seller/(.*)",
+      "destination": "https://talaro-production.up.railway.app/seller/$1",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://talaro-production.up.railway.app/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/(.*)",
+      "destination": "https://talaro-production.up.railway.app/dashboard/$1",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "storefront"
+      }
+    }
+  ]
+}
