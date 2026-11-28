@@ -6,6 +6,8 @@
     "start": "cd packages/api && bun run start",
     "start:api": "cd packages/api && bun run start",
     "migrate:api": "cd packages/api && bun x medusa db:migrate",
+    "seed": "cd packages/api && bun run seed",
+    "seed:api": "cd packages/api && bun run seed",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
