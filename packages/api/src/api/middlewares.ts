@@ -222,8 +222,42 @@ async function resolveOfferShippingProfile(
 // NOTE: The disabled-module matcher must come first so broad patterns are
 // evaluated before the more specific invite-gate matcher.
 // ---------------------------------------------------------------------------
+function publicCorsMiddleware(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+): void {
+  const origin = (req.headers.origin as string) || "*";
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, HEAD, POST, PUT, DELETE, PATCH, OPTIONS"
+  );
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, x-publishable-api-key, x-invite-code, x-seller-id, *"
+  );
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+
+  return next();
+}
+
 export default defineMiddlewares({
   routes: [
+    // --- CORS for health check and public endpoints ---
+    {
+      matcher: "/health",
+      middlewares: [publicCorsMiddleware],
+    },
+    {
+      matcher: "/public/*",
+      middlewares: [publicCorsMiddleware, rateLimitMiddleware(60)],
+    },
     // --- Block all disabled vendor modules (all HTTP methods) ---
     {
       matcher: disabledModulePattern,
@@ -240,11 +274,6 @@ export default defineMiddlewares({
       matcher: "/vendor/offers",
       method: ["POST"],
       middlewares: [resolveOfferShippingProfile],
-    },
-    // --- Public routes rate limiting (60 req/min) ---
-    {
-      matcher: "/public/*",
-      middlewares: [rateLimitMiddleware(60)],
     },
   ],
 });

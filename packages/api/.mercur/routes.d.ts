@@ -940,6 +940,7 @@ export type Routes = typeof import("../src/api/route") & {
         };
         invites: typeof import("../src/api/vendor/invites/route");
     };
+    health: typeof import("../src/api/health/route");
     public: {
         holds: typeof import("../src/api/public/holds/route") & {
             $token: typeof import("../src/api/public/holds/[token]/route") & {

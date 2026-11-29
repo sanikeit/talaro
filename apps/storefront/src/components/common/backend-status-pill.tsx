@@ -32,6 +32,8 @@ export function BackendStatusPill() {
       const timeoutId = setTimeout(() => controller.abort(), 6000);
 
       const res = await fetch(`${apiUrl}/health`, {
+        method: "GET",
+        mode: "cors",
         signal: controller.signal,
         cache: "no-store",
       });
