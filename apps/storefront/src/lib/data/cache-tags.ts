@@ -5,7 +5,7 @@ import { cacheLife } from 'next/cache';
  * `cookies.ts`, these are NOT suffixed with `_medusa_cache_id`, so the backend
  * can name and invalidate them from a webhook (see
  * `src/app/api/revalidate/route.ts`). Only use these for non-personalized
- * catalog data — never for cart/order/customer.
+ * catalog data, never for cart/order/customer.
  */
 export const CACHE_TAGS = {
   products: 'products',

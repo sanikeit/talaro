@@ -7,7 +7,8 @@
     "dev": "vite --port 7002",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview --port 7002"
+    "preview": "vite preview --port 7002",
+    "check-types": "tsc -p tsconfig.app.json --noEmit --pretty false && tsc -p tsconfig.node.json --noEmit --pretty false"
   },
   "dependencies": {
     "@mercurjs/admin": "2.4.1",

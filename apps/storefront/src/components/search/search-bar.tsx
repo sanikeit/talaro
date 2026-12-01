@@ -20,7 +20,7 @@ export function SearchBar({
     <form
       action="/search"
       method="get"
-      className="w-full bg-white border border-gray-200 rounded-2xl p-2 shadow-sm flex flex-col sm:flex-row items-center gap-2 mb-6"
+      className="w-full bg-component-secondary border border-primary rounded-md p-2 flex flex-col sm:flex-row items-center gap-2 mb-6"
     >
       {initialPincode ? (
         <input type="hidden" name="pincode" value={initialPincode} />
@@ -28,7 +28,7 @@ export function SearchBar({
 
       <div className="flex-1 w-full flex items-center px-3 py-2 border-b sm:border-b-0 sm:border-r border-gray-100">
         <svg
-          className="w-5 h-5 text-gray-400 mr-2 flex-shrink-0"
+          className="w-5 h-5 text-secondary mr-2 flex-shrink-0"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -46,13 +46,13 @@ export function SearchBar({
           placeholder="Search products, brands, or items"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+          className="w-full bg-transparent text-sm text-primary placeholder:text-secondary focus:outline-none"
         />
       </div>
 
       <div className="w-full sm:w-48 flex items-center px-3 py-2">
         <svg
-          className="w-5 h-5 text-gray-400 mr-2 flex-shrink-0"
+          className="w-5 h-5 text-secondary mr-2 flex-shrink-0"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -76,13 +76,13 @@ export function SearchBar({
           placeholder="City"
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          className="w-full text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+          className="w-full bg-transparent text-sm text-primary placeholder:text-secondary focus:outline-none"
         />
       </div>
 
       <button
         type="submit"
-        className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
+        className="w-full sm:w-auto px-6 py-3 bg-action hover:bg-action-hover text-action-on-primary text-sm font-semibold rounded-md transition-colors"
       >
         Search
       </button>

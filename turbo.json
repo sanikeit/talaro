@@ -16,7 +16,15 @@
       "dependsOn": ["^lint"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
+      "dependsOn": ["^check-types"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/api/.mercur/routes.d.ts",
+        "$TURBO_ROOT$/packages/api/src/**",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ],
+      "outputs": [],
+      "cache": false
     },
     "dev": {
       "cache": false,

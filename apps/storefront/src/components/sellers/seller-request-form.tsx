@@ -204,7 +204,7 @@ export function SellerRequestForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+    <form onSubmit={handleSubmit} className="seller-request-form bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-900 tracking-tight mb-1">
           Apply to Become a Verified Seller

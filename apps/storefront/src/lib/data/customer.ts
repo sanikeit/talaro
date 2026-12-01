@@ -9,9 +9,7 @@ import {
   getAuthHeaders,
   getCacheOptions,
   getCacheTag,
-  getCartId,
   removeAuthToken,
-  removeCartId,
   setAuthToken
 } from './cookies';
 
@@ -29,7 +27,6 @@ export const retrieveCustomer = async (): Promise<HttpTypes.StoreCustomer | null
 
   return await (sdk.store.customers.me
     .query({
-      fields: '*orders',
       fetchOptions: { headers, next, cache: 'force-cache' }
     } as never) as unknown as Promise<{ customer: HttpTypes.StoreCustomer }>)
     .then(({ customer }) => customer ?? null)
@@ -98,8 +95,6 @@ export async function signup(formData: FormData) {
     const customerCacheTag = await getCacheTag('customers');
     revalidateTag(customerCacheTag, { expire: 0 });
 
-    await transferCart();
-
     return createdCustomer;
   } catch (error: any) {
     return error.toString();
@@ -133,26 +128,7 @@ export async function signout() {
   const customerCacheTag = await getCacheTag('customers');
   revalidateTag(customerCacheTag, { expire: 0 });
 
-  await removeCartId();
-
-  const cartCacheTag = await getCacheTag('carts');
-  revalidateTag(cartCacheTag, { expire: 0 });
   redirect(`/`);
-}
-
-export async function transferCart() {
-  const cartId = await getCartId();
-
-  if (!cartId) {
-    return;
-  }
-
-  const headers = await getAuthHeaders();
-
-  await sdk.store.carts.$id.customer.mutate({ $id: cartId, fetchOptions: { headers } });
-
-  const cartCacheTag = await getCacheTag('carts');
-  revalidateTag(cartCacheTag, { expire: 0 });
 }
 
 export const addCustomerAddress = async (formData: FormData): Promise<any> => {

@@ -2,7 +2,7 @@
 import { cn } from "@/lib/utils"
 
 import { CloseIcon } from "@/icons"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { EyeMini, EyeSlashMini } from "@medusajs/icons"
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -29,20 +29,11 @@ export function Input({
   ...props
 }: InputProps) {
   const [showPassword, setShowPassword] = useState(false)
-  const [inputType, setInputType] = useState(props.type)
+  const inputType = props.type === "password" && showPassword ? "text" : props.type
   let paddingY = ""
   if (icon) paddingY += "pl-[46px] "
   if (clearable) paddingY += "pr-[38px]"
 
-  useEffect(() => {
-    if (props.type === "password" && showPassword) {
-      setInputType("text")
-    }
-
-    if (props.type === "password" && !showPassword) {
-      setInputType("password")
-    }
-  }, [props.type, showPassword])
 
   const changeHandler = (value: string) => {
     if (changeValue) changeValue(value)

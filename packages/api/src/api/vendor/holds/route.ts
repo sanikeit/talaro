@@ -1,27 +1,23 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
+import {
+  AuthenticatedMedusaRequest,
+  MedusaResponse,
+} from "@medusajs/framework/http";
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
+import { holdSellerContext } from "../../../utils/hold-seller-context";
 import { SELLER_HOLD_MODULE } from "../../../modules/seller-hold";
 
 export const GET = async (
   req: AuthenticatedMedusaRequest,
-  res: MedusaResponse
+  res: MedusaResponse,
 ): Promise<void> => {
-  const sellerId =
-    (req as any).seller_context?.seller_id ||
-    (req.headers["x-seller-id"] as string);
-
-  if (!sellerId) {
-    throw new MedusaError(
-      MedusaError.Types.UNAUTHORIZED,
-      "Seller context required."
-    );
-  }
+  const sellerId = await holdSellerContext(req);
 
   const sellerHoldService = req.scope.resolve(SELLER_HOLD_MODULE) as any;
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
   const now = new Date();
 
-  const statusFilter = typeof req.query.status === "string" ? req.query.status.trim() : undefined;
+  const statusFilter =
+    typeof req.query.status === "string" ? req.query.status.trim() : undefined;
 
   const filters: Record<string, any> = {
     seller_id: sellerId,
@@ -48,7 +44,6 @@ export const GET = async (
         h.expires_at &&
         new Date(h.expires_at) < now
       ) {
-        await sellerHoldService.updateStockHolds({ id: h.id, status: "expired" });
         currentStatus = "expired";
       }
 
@@ -66,8 +61,9 @@ export const GET = async (
         if (offer?.product?.title) productTitle = offer.product.title;
         if (offer?.product?.thumbnail) thumbnail = offer.product.thumbnail;
         const priceObj =
-          offer?.prices?.find((p: any) => p.currency_code?.toLowerCase() === "inr") ||
-          offer?.prices?.[0];
+          offer?.prices?.find(
+            (p: any) => p.currency_code?.toLowerCase() === "inr",
+          ) || offer?.prices?.[0];
         if (priceObj) price = Math.round(priceObj.amount);
       } catch (_e) {}
 
@@ -88,7 +84,7 @@ export const GET = async (
           currency: "INR",
         },
       };
-    })
+    }),
   );
 
   res.json({ holds: formattedHolds });

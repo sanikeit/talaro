@@ -134,7 +134,7 @@ export const HoldModal: React.FC<HoldModalProps> = ({
         <div className="bg-blue-50/60 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 mb-4 leading-relaxed">
           <p className="font-medium mb-1">🤝 How Courtesy Holds Work:</p>
           <p className="text-blue-800">
-            The shopkeeper is notified on WhatsApp to hold this item for 24h. No online payment is collected — pay directly at the store upon pickup.
+            The shopkeeper is notified on WhatsApp to hold this item for 24 hours. No online payment is collected. Pay at the store when you collect it.
           </p>
         </div>
 
@@ -157,7 +157,7 @@ export const HoldModal: React.FC<HoldModalProps> = ({
               value={buyerName}
               onChange={(e) => setBuyerName(e.target.value)}
               placeholder="e.g. Rajesh Kumar"
-              className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -177,7 +177,7 @@ export const HoldModal: React.FC<HoldModalProps> = ({
                 onChange={(e) => setBuyerPhone(e.target.value)}
                 placeholder="98765 43210"
                 maxLength={10}
-                className="w-full pl-12 pr-3.5 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-12 pr-3.5 py-2 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <p className="text-[11px] text-gray-400 mt-1">

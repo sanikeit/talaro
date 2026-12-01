@@ -1,6 +1,6 @@
 export function SellerDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-gray-50 pb-28 md:pb-16 animate-pulse">
+    <div className="talaro-page min-h-screen pb-28 md:pb-16 animate-pulse">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {/* Breadcrumb Skeleton */}
         <div className="h-4 w-36 bg-gray-200 rounded mb-4" />

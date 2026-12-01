@@ -5,7 +5,6 @@ import { listOffers } from "@/lib/data/offers"
 import { retrieveCustomer } from "@/lib/data/customer"
 import { StoreOffer } from "@/lib/helpers/buybox"
 import { HomeProductSection } from "../HomeProductSection/HomeProductSection"
-import NotFound from "@/app/not-found"
 
 export const ProductDetailsPage = async ({
   handle,
@@ -23,9 +22,6 @@ export const ProductDetailsPage = async ({
 
   if (!prod) return null
 
-  if (prod.seller?.store_status === "SUSPENDED") {
-    return NotFound()
-  }
 
   const [{ offers }, user] = await Promise.all([
     listOffers({ productId: prod.id, countryCode: locale }),
@@ -50,7 +46,6 @@ export const ProductDetailsPage = async ({
       <div className="my-8">
         <HomeProductSection
           heading="Similar items"
-          products={prod.seller?.products}
           locale={locale}
         />
       </div>

@@ -5,7 +5,7 @@ import { Accordion } from '@/components/molecules/Accordion/Accordion';
 import { FilterCheckboxOption } from '@/components/molecules/FilterCheckboxOption/FilterCheckboxOption';
 import useFilters from '@/hooks/useFilters';
 import { SearchIcon } from '@/icons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const brandFilters = [
   { label: 'Abercrombie & Fitch', amount: 40 },
@@ -17,24 +17,10 @@ const brandFilters = [
 
 export const BrandFilter = () => {
   const [brandsSearch, setBrandSearch] = useState('');
-  const [filteredOptions, setFilteredOptions] =
-    useState(brandFilters);
+  const filteredOptions = brandFilters.filter(({ label }) => label.toLowerCase().includes(brandsSearch.toLowerCase()));
   const { updateFilters, isFilterActive } =
     useFilters('brand');
 
-  useEffect(() => {
-    if (!brandFilters) {
-      setFilteredOptions(brandFilters);
-    } else {
-      setFilteredOptions(
-        brandFilters.filter(({ label }) =>
-          label
-            .toLowerCase()
-            .includes(brandsSearch.toLowerCase())
-        )
-      );
-    }
-  }, [brandsSearch]);
 
   const selectHandler = (option: string) => {
     updateFilters(option);

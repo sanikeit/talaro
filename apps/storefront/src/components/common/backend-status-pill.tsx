@@ -78,7 +78,7 @@ export function BackendStatusPill() {
       <button
         onClick={() => setIsDismissed(false)}
         aria-label="Show backend connection status"
-        className="fixed bottom-3 right-3 z-40 w-7 h-7 rounded-full bg-white/90 border border-slate-200 shadow-md flex items-center justify-center hover:scale-105 transition-transform"
+        className="fixed bottom-3 right-3 z-40 w-7 h-7 rounded-full bg-component-secondary border border-primary shadow-md flex items-center justify-center hover:scale-105 transition-transform"
         title="Show backend status"
       >
         <span
@@ -105,7 +105,7 @@ export function BackendStatusPill() {
         // Compact Pill
         <div
           onClick={() => setIsExpanded(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-md hover:shadow-lg hover:border-slate-300 transition-all cursor-pointer text-xs"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-component-secondary/95 backdrop-blur-sm border border-primary shadow-md hover:bg-component-primary transition-all cursor-pointer text-xs"
         >
           <span className="relative flex h-2 w-2">
             {health.status === "online" && (
@@ -122,7 +122,7 @@ export function BackendStatusPill() {
             />
           </span>
 
-          <span className="font-medium text-slate-700">
+          <span className="font-medium text-primary">
             {health.status === "online"
               ? "Live Catalog"
               : health.status === "checking"
@@ -131,16 +131,16 @@ export function BackendStatusPill() {
           </span>
 
           {health.status === "online" && health.latencyMs !== null && (
-            <span className="text-[10px] text-slate-400 border-l border-slate-200 pl-1.5">
+            <span className="text-[10px] text-secondary border-l border-primary pl-1.5">
               {health.latencyMs}ms
             </span>
           )}
         </div>
       ) : (
         // Expanded Details Card
-        <div className="w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-3.5 text-xs text-slate-700 space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+        <div className="w-72 bg-component-secondary rounded-md border border-primary shadow-xl p-3.5 text-xs text-secondary space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
+          <div className="flex items-center justify-between border-b border-primary pb-2">
+            <div className="flex items-center gap-1.5 font-semibold text-primary">
               <span
                 className={`w-2 h-2 rounded-full ${
                   health.status === "online"
@@ -152,17 +152,17 @@ export function BackendStatusPill() {
               />
               <span>Railway API Status</span>
             </div>
-            <div className="flex items-center gap-1 text-slate-400">
+            <div className="flex items-center gap-1 text-secondary">
               <button
                 onClick={() => setIsDismissed(true)}
-                className="hover:text-slate-600 p-0.5 rounded text-[11px]"
+                className="hover:text-primary p-0.5 rounded text-[11px]"
                 title="Minimize completely"
               >
                 Hide
               </button>
               <button
                 onClick={() => setIsExpanded(false)}
-                className="hover:text-slate-600 p-0.5 rounded text-sm leading-none"
+                className="hover:text-primary p-0.5 rounded text-sm leading-none"
                 title="Collapse"
               >
                 ✕
@@ -172,22 +172,22 @@ export function BackendStatusPill() {
 
           <div className="space-y-1.5 text-[11px]">
             <div className="flex justify-between">
-              <span className="text-slate-500">Target Endpoint</span>
+              <span className="text-secondary">Target Endpoint</span>
               <span
-                className="font-mono text-slate-700 truncate max-w-[150px]"
+                className="font-mono text-primary truncate max-w-[150px]"
                 title={apiUrl}
               >
                 {hostname}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Connection</span>
+              <span className="text-secondary">Connection</span>
               <span
                 className={`font-semibold ${
                   health.status === "online"
                     ? "text-emerald-600"
                     : health.status === "checking"
-                    ? "text-slate-500"
+                    ? "text-secondary"
                     : "text-amber-600"
                 }`}
               >
@@ -200,14 +200,14 @@ export function BackendStatusPill() {
             </div>
             {health.latencyMs !== null && (
               <div className="flex justify-between">
-                <span className="text-slate-500">Latency</span>
-                <span className="font-mono text-slate-700">
+                <span className="text-secondary">Latency</span>
+                <span className="font-mono text-primary">
                   {health.latencyMs} ms
                 </span>
               </div>
             )}
             {health.lastChecked && (
-              <div className="flex justify-between text-[10px] text-slate-400 pt-0.5">
+              <div className="flex justify-between text-[10px] text-secondary pt-0.5">
                 <span>Last Verified</span>
                 <span>{health.lastChecked.toLocaleTimeString()}</span>
               </div>
@@ -218,7 +218,7 @@ export function BackendStatusPill() {
             <button
               onClick={checkHealth}
               disabled={health.status === "checking"}
-              className="flex-1 py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium text-[11px] transition-colors disabled:opacity-50"
+              className="flex-1 py-1.5 px-2 bg-component-primary hover:bg-component-hover text-primary rounded-md font-medium text-[11px] transition-colors disabled:opacity-50"
             >
               {health.status === "checking" ? "Verifying..." : "Ping Railway"}
             </button>
@@ -226,7 +226,7 @@ export function BackendStatusPill() {
               href={`${apiUrl}/health`}
               target="_blank"
               rel="noreferrer"
-              className="py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg font-medium text-[11px] transition-colors"
+              className="py-1.5 px-2.5 border border-primary hover:bg-component-primary text-primary rounded-md font-medium text-[11px] transition-colors"
             >
               Open API ↗
             </a>

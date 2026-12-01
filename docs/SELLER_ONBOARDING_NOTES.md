@@ -4,79 +4,32 @@ This document captures architecture notes, known limitations, and scheduled impr
 
 ---
 
-## 1. Multi-Process Concurrency & Horizontal Scaling
+## 1. Multi-Process Invite Consumption
 
-### Current State
-In single-instance deployments, concurrent registrations with the same single-use invite code are serialized using an in-memory promise mutex (`acquireInviteLock` / `releaseInviteLockStep`) keyed by `invite_id` in `packages/api/src/workflows/seller/create-seller-with-invite.ts`.
+Registration consumes an invite with a PostgreSQL conditional increment, checking status, expiry, soft deletion, and remaining uses in the same statement. No process-local mutex is used. The consumption transaction also writes a receipt keyed by invite and seller. Retried consumption is idempotent; compensation deletes that receipt and decrements only its own use, preserving concurrent successful registrations. The account workflow is nested so a failed claim compensates account creation.
 
-In Step 1 (`lockAndValidateInviteStep`), a raw Knex `SELECT ... FOR UPDATE` query is issued. However, in Medusa v2, workflow steps run outside a single unified multi-step database transaction by default. Therefore, the PostgreSQL row lock from Step 1 is released at the completion of Step 1, before Step 3 (`consumeInviteStep`) executes its read-modify-write update. The in-memory mutex currently provides the isolation preventing race conditions.
+Deploy migrations `Migration20261130120000` and `Migration20261130120001` before the updated application. The first adds consumption receipts; the second adds the quota generation and backfills missing reset dates. Existing invite usage counts remain intact.
 
-### Limitation Under Horizontal Scaling
-When scaling horizontally across multiple Node.js processes or Kubernetes pods, the process-local in-memory mutex does not span instances. Two concurrent requests arriving at different pods could both validate the invite in Step 1 before either pod completes Step 3.
+## 2. Referral Creation and Links
 
-### Scheduled Fix (Horizontal Scaling)
-Replace the separate Step 1 check and Step 3 read-modify-write with an atomic conditional SQL statement in `consumeInviteStep`:
+Referral creation and its remote link are separate compensated workflow steps. The existing seller-created hook handles shipping profiles and INR regions; registration no longer calls it a second time.
 
-```sql
-UPDATE seller_invite
-SET use_count = use_count + 1,
-    used_at = NOW(),
-    used_by_seller_id = $1,
-    status = CASE 
-      WHEN use_count + 1 >= max_uses THEN 'expired' 
-      ELSE status 
-    END
-WHERE id = $2
-  AND deleted_at IS NULL
-  AND use_count < max_uses
-  AND status = 'active'
-  AND expires_at > NOW()
-RETURNING *;
+## 3. Referral Quota and Issuance
+
+`issueSellerInviteWorkflow` locks the referral row in a PostgreSQL transaction, evaluates whether its period is due, resets when eligible, debits one unit, and inserts a pending invite. The built-in remote-link step runs next, followed by activation. A pending invite cannot be consumed. Failure before activation removes the pending invite and atomically refunds its debit without restoring a stale quota snapshot.
+
+`quota_generation` advances only when quota is replenished. Refunds apply only to the originating generation, so a late rollback cannot increase a new month's allowance. Reputation penalties change the remaining quota and reset deadline without changing the generation. The daily qualification job replenishes only due periods, never spent quota within an existing period.
+
+### Verification
+
+Run the focused suite against a disposable PostgreSQL database (it creates and drops a unique schema):
+
+```bash
+cd packages/api
+INVITE_TEST_DATABASE_URL=postgres://localhost/test_db bun run test:integration:http --watchman=false --runTestsByPath integration-tests/http/invite-integrity.spec.ts
 ```
 
-If 0 rows are returned, inspect the row state or throw a 403 `MedusaError` indicating the invite was already consumed, expired, or invalid. This provides row-level ACID safety natively in PostgreSQL across any number of pods without requiring distributed locks or in-memory mutexes.
-
----
-
-## 2. Hook Execution Lifecycle & Double Invocation
-
-### Current State
-`handleSellerCreated` (which auto-seeds a default shipping profile and links the default INR region) is invoked twice during the registration workflow:
-1. Automatically inside Step 2 (`createSellerAccountWorkflow.runAsStep`) via the registered Medusa workflow hook `createSellerAccountWorkflow.hooks.sellerCreated()` defined in `packages/api/src/workflows/hooks/seller-created.ts`.
-2. Explicitly inside Step 4 (`recordReferralStep`) in `packages/api/src/workflows/seller/create-seller-with-invite.ts` as a defensive guarantee.
-
-### Impact & Cleanup
-Both executions verify whether the seller already has an existing shipping profile link (`fulfillment_shipping_profile_seller_seller`) and region link (`region_seller`) prior to taking action. As a result, the operation is completely idempotent and harmless, but causes redundant database queries.
-
-During upcoming workflow refactoring, the explicit call inside Step 4 can be removed.
-
----
-
-## 3. Seller Referral Quota Reset Lifecycle (`invite_quota_resets_at`)
-
-### Current State
-In `packages/api/src/workflows/seller/create-seller-with-invite.ts` (`recordReferralStep`), the initial `seller_referral` record is created with:
-- `verification_tier`: `'INCOMPLETE'`
-- `invite_quota`: `0`
-- `invites_issued`: `0`
-- `invite_quota_resets_at`: `null` (not currently initialized)
-
-### Scheduled Requirement (Prompt 9)
-The monthly referral quota reset mechanism expects `invite_quota_resets_at` to represent the next reset timestamp (initially 30 days post-creation). Without this field set, lazy quota resets will not trigger for new sellers.
-
-### Required Actions in Prompt 9:
-1. **In `recordReferralStep` (`create-seller-with-invite.ts`)**:
-   Set `invite_quota_resets_at` upon creation:
-   ```typescript
-   invite_quota_resets_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-   ```
-2. **Backfill Existing Rows**:
-   Run an SQL migration/backfill script to initialize all existing records:
-   ```sql
-   UPDATE seller_referral
-   SET invite_quota_resets_at = created_at + INTERVAL '30 days'
-   WHERE invite_quota_resets_at IS NULL;
-   ```
+Without `INVITE_TEST_DATABASE_URL`, database tests are explicitly skipped; authorization boundary tests still run. These test actual concurrent PostgreSQL claims and reservations, plus workflow rollback with an injected link failure. They do not replace a full HTTP seller-registration smoke test.
 
 ---
 

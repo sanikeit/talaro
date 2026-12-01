@@ -104,26 +104,26 @@ export const HoldPassContent: React.FC<{ token: string }> = ({ token }) => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
+      <div className="talaro-page min-h-[70vh] flex flex-col items-center justify-center p-4">
         <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mb-3" />
-        <p className="text-gray-500 text-sm">Loading courtesy pass...</p>
+        <p className="text-secondary text-sm">Loading courtesy pass...</p>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4 max-w-md mx-auto text-center">
+      <div className="talaro-page min-h-[70vh] flex flex-col items-center justify-center p-4 max-w-md mx-auto text-center">
         <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-3">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
         </div>
-        <h1 className="text-lg font-bold text-gray-900 mb-1">Pass Unavailable</h1>
-        <p className="text-sm text-gray-500 mb-6">{error || "Could not find this hold pass."}</p>
+        <h1 className="text-lg font-bold text-primary mb-1">Pass Unavailable</h1>
+        <p className="text-sm text-secondary mb-6">{error || "Could not find this hold pass."}</p>
         <Link
           href="/sellers"
-          className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"
+          className="px-4 py-2 bg-action text-action-on-primary rounded-md text-sm font-semibold hover:bg-action-hover transition-colors"
         >
           Explore Local Sellers
         </Link>
@@ -179,7 +179,7 @@ export const HoldPassContent: React.FC<{ token: string }> = ({ token }) => {
   const sellerPhoneDigits = (data.seller.phone || "").replace(/\D/g, "");
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-8">
+    <div className="talaro-page min-h-screen"><div className="max-w-xl mx-auto px-4 py-8">
       {/* Digital Pass Card */}
       <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
         {/* Pass Top Ribbon */}
@@ -322,6 +322,6 @@ export const HoldPassContent: React.FC<{ token: string }> = ({ token }) => {
           </div>
         </div>
       </div>
-    </div>
+    </div></div>
   );
 };

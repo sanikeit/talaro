@@ -20,6 +20,12 @@ export const StockHold = model
   })
   .indexes([
     {
+      name: "idx_stock_hold_one_active_offer",
+      on: ["offer_id"],
+      unique: true,
+      where: "deleted_at IS NULL AND status IN ('requested', 'confirmed')",
+    },
+    {
       name: "idx_stock_hold_offer_status",
       on: ["offer_id", "status"],
     },

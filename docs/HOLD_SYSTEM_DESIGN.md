@@ -383,3 +383,52 @@ This architecture has been analyzed and validated to scale to **at least 100 sel
    WHERE status IN ('requested', 'confirmed') AND expires_at < NOW();
    ```
 3. **Seller Multi-Tenancy:** The `/vendor/holds` API filters strictly by `seller_id = req.user.seller_id`, ensuring queries are partitioned, fast, and secure.
+
+## 11. Courtesy-hold safety update (December 2026)
+
+The seller URLs above now open a **read-only confirmation page**. GET/HEAD,
+including WhatsApp previews and security scanners, never confirm, reject, or
+expire a hold. A seller explicitly submits an HTML POST form with a CSRF token;
+POST redirects to the read-only result page. Dynamic HTML is escaped, pages are
+not cached, and bearer URLs are excluded from referrers. Existing WhatsApp links
+remain valid. No payment, order, or inventory deduction is introduced.
+
+Creation and every persisted transition run through the hold workflows. Creation
+checks the current offer, published product, open seller, and live INR price.
+Transaction-scoped PostgreSQL locks serialize buyer caps and offer acquisition
+across workers. The partial unique index `idx_stock_hold_one_active_offer` is the
+final database guard against competing active holds. Transitions lock the hold
+row and validate authorization, current state, and deadline before writing.
+Expired records are released transactionally on creation or by the 15-minute
+expiry workflow job; GET responses display effective expiry without writing.
+
+Remote links are separate compensating steps. A failed second link removes the
+first link and the newly created hold. Transition compensation uses a conditional
+update so it cannot overwrite a subsequent action. A database constraint also
+prevents compensation from resurrecting an active hold over a newer reservation.
+
+**Rollout:** run `bun run migrate:api` before starting the updated API workers.
+The unique-index migration intentionally fails if duplicate active holds already
+exist; reconcile those records explicitly before retrying. It does not silently
+cancel reservations. Review duplicates with:
+
+```sql
+SELECT offer_id, array_agg(id), count(*)
+FROM stock_hold
+WHERE deleted_at IS NULL AND status IN ('requested', 'confirmed')
+GROUP BY offer_id HAVING count(*) > 1;
+```
+
+**Verification:** the focused Jest suites live in
+`packages/api/src/workflows/holds/__tests__`. Set `HOLD_TEST_DATABASE_URL` to an
+empty disposable PostgreSQL database to include the concurrent-request,
+constraint, expiry, and real workflow compensation tests. These suites create and
+remove a `stock_hold` test table; never point them at an application database.
+Run from `packages/api` with:
+
+```sh
+TEST_TYPE=unit HOLD_TEST_DATABASE_URL=postgresql://localhost/hold_test \
+  bun run test:unit --watchman=false --runTestsByPath \
+  src/workflows/holds/__tests__/safety.unit.spec.ts \
+  src/workflows/holds/__tests__/workflow.unit.spec.ts
+```

@@ -75,7 +75,7 @@ export const Addresses = ({
             </h3>
             <p className="text-lg text-secondary mt-2" data-testid="addresses-empty-description">
               You currently have no saved shipping addresses. <br />
-              Add an address to make your checkout process quicker and easier.
+              Save an address in your profile.
             </p>
             <Button onClick={handleAdd} className="mt-4" data-testid="addresses-add-button">
               Add address

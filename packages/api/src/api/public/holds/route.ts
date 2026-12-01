@@ -1,10 +1,10 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
-import crypto from "crypto";
-import { SELLER_HOLD_MODULE } from "../../../modules/seller-hold";
+import { createHoldWorkflow } from "../../../workflows/holds";
 
 function normalizeIndianPhone(input: string): string | null {
-  const cleaned = String(input).trim().replace(/[\s\-\(\)]/g, "");
+  const cleaned = String(input)
+    .trim()
+    .replace(/[\s\-\(\)]/g, "");
   let tenDigits = "";
   if (/^\+91[0-9]{10}$/.test(cleaned)) {
     tenDigits = cleaned.slice(3);
@@ -20,7 +20,10 @@ function normalizeIndianPhone(input: string): string | null {
   return `+91${tenDigits}`;
 }
 
-export const POST = async (req: MedusaRequest, res: MedusaResponse): Promise<void> => {
+export const POST = async (
+  req: MedusaRequest,
+  res: MedusaResponse,
+): Promise<void> => {
   const body = req.body as Record<string, any> | undefined;
   if (!body) {
     res.status(400).json({ message: "Request body is required." });
@@ -47,127 +50,26 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse): Promise<voi
     return;
   }
 
-  const sellerHoldService = req.scope.resolve(SELLER_HOLD_MODULE) as any;
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
-  const now = new Date();
-
-  // 1. Check active holds count for this buyer_phone (max 2 active)
-  const buyerActiveHolds = await sellerHoldService.listStockHolds({
-    buyer_phone: normalizedPhone,
-    status: ["requested", "confirmed"],
-  });
-
-  const validActiveHolds = (buyerActiveHolds || []).filter((h: any) => {
-    if (h.expires_at && new Date(h.expires_at) < now) {
-      // Lazily update expired
-      sellerHoldService.updateStockHolds({ id: h.id, status: "expired" }).catch(() => {});
-      return false;
-    }
-    return true;
-  });
-
-  if (validActiveHolds.length >= 2) {
-    res.status(429).json({
-      message:
-        "Active hold limit reached (max 2 active holds allowed). Please visit the shop or cancel an existing hold.",
-    });
+  if (
+    buyer_name !== undefined &&
+    (typeof buyer_name !== "string" || buyer_name.length > 100)
+  ) {
+    res
+      .status(400)
+      .json({ message: "Buyer name must be at most 100 characters." });
     return;
   }
-
-  // 2. Check 24-hour daily hold rate limit for this buyer_phone (max 3 holds per day)
-  const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  const buyerDailyHolds = await sellerHoldService.listStockHolds({
-    buyer_phone: normalizedPhone,
-    requested_at: { $gte: oneDayAgo },
-  });
-
-  if ((buyerDailyHolds || []).length >= 3) {
-    res.status(429).json({
-      message: "Daily hold limit reached (max 3 holds per 24 hours).",
-    });
-    return;
-  }
-
-  // 3. Check if target offer is already held
-  const existingOfferHolds = await sellerHoldService.listStockHolds({
-    offer_id: String(offer_id).trim(),
-    status: ["requested", "confirmed"],
-  });
-
-  const isOfferAlreadyHeld = (existingOfferHolds || []).some((h: any) => {
-    if (h.expires_at && new Date(h.expires_at) < now) {
-      sellerHoldService.updateStockHolds({ id: h.id, status: "expired" }).catch(() => {});
-      return false;
-    }
-    return true;
-  });
-
-  if (isOfferAlreadyHeld) {
-    res.status(409).json({
-      message: "This item is currently on hold or requested by another buyer.",
-    });
-    return;
-  }
-
-  // 4. Fetch offer and seller details
-  const { data: offers } = await query.graph({
-    entity: "offer",
-    fields: [
-      "id",
-      "seller_id",
-      "seller.id",
-      "seller.name",
-      "seller.phone",
-      "seller.handle",
-      "product.title",
-      "product.thumbnail",
-      "prices.*",
-    ],
-    filters: { id: String(offer_id).trim() },
-  });
-
-  const offer = offers?.[0];
-  if (!offer) {
-    res.status(404).json({ message: "Offer not found." });
-    return;
-  }
-
-  // 5. Generate secure tokens & 4-hour confirmation window
-  const token = crypto.randomBytes(12).toString("hex");
-  const seller_token = crypto.randomBytes(12).toString("hex");
-  const expires_at = new Date(now.getTime() + 4 * 60 * 60 * 1000);
-  const buyerDisplayName = buyer_name ? String(buyer_name).trim() : "Buyer";
-
-  const [hold] = await sellerHoldService.createStockHolds([
-    {
-      offer_id: offer.id,
-      seller_id: offer.seller_id,
+  const buyerDisplayName = buyer_name?.trim() || "Buyer";
+  const {
+    result: { hold, offer },
+  } = await createHoldWorkflow(req.scope).run({
+    input: {
+      offer_id: offer_id.trim(),
       buyer_phone: normalizedPhone,
       buyer_name: buyerDisplayName,
-      status: "requested",
-      token,
-      seller_token,
-      requested_at: now,
-      expires_at,
     },
-  ]);
-
-  // Remote links
-  try {
-    const remoteLink = req.scope.resolve(ContainerRegistrationKeys.REMOTE_LINK);
-    await remoteLink.create([
-      {
-        offer: { offer_id: offer.id },
-        seller_hold: { stock_hold_id: hold.id },
-      },
-      {
-        seller: { seller_id: offer.seller_id },
-        seller_hold: { stock_hold_id: hold.id },
-      },
-    ]);
-  } catch (_e) {
-    // Links already handled or silently synced
-  }
+  });
+  const { token, seller_token } = hold;
 
   // 6. Build WhatsApp deep-link
   const backendUrl =
@@ -179,7 +81,9 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse): Promise<voi
   const priceObj =
     offer.prices?.find((p: any) => p.currency_code?.toLowerCase() === "inr") ||
     offer.prices?.[0];
-  const priceFormatted = priceObj ? Math.round(priceObj.amount).toString() : "N/A";
+  const priceFormatted = priceObj
+    ? Math.round(priceObj.amount).toString()
+    : "N/A";
   const sellerName = offer.seller?.name || "Shop Owner";
   const productTitle = offer.product?.title || "Product";
 
@@ -191,14 +95,14 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse): Promise<voi
 💰 ₹${priceFormatted}
 👤 Buyer: ${buyerDisplayName} (${normalizedPhone})
 
-👉 Seller 1-Click Confirmation:
+👉 Seller: open a link and confirm your choice:
 ✅ Hold for 24h: ${confirmUrl}
 ❌ Cannot hold: ${rejectUrl}`;
 
   const sellerPhoneRaw = offer.seller?.phone || "919999999999";
   const sellerPhoneDigits = sellerPhoneRaw.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${sellerPhoneDigits}?text=${encodeURIComponent(
-    messageText
+    messageText,
   )}`;
 
   res.status(201).json({

@@ -25,10 +25,10 @@ export async function SearchPageContent({
   // TASK 6: If q is empty or missing -> render browse view without fetching
   if (!q) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <div className="talaro-page min-h-screen"><div className="container mx-auto px-4 py-8 max-w-7xl">
         <SearchBar initialQuery="" initialCity={city} initialPincode={pincode} />
 
-        <div className="text-center py-20 px-4 bg-gray-50 border border-dashed border-gray-200 rounded-2xl my-8">
+        <div className="text-center py-20 px-4 bg-component-secondary border border-dashed border-primary rounded-md my-8">
           <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8"
@@ -44,20 +44,20 @@ export async function SearchPageContent({
               />
             </svg>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-2">
             Search across all verified sellers
           </h1>
-          <p className="text-base text-gray-600 mb-8 max-w-md mx-auto">
+          <p className="text-base text-secondary mb-8 max-w-md mx-auto">
             Type a product name to search.
           </p>
           <Link
             href="/sellers"
-            className="inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
+            className="talaro-primary-action px-6 py-3 text-sm"
           >
             Browse all sellers
           </Link>
         </div>
-      </div>
+      </div></div>
     );
   }
 
@@ -99,18 +99,18 @@ export async function SearchPageContent({
   const clearAllUrl = `/search?q=${encodeURIComponent(q)}`;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="talaro-page min-h-screen"><div className="container mx-auto px-4 py-8 max-w-7xl">
       {/* Search Bar */}
       <SearchBar initialQuery={q} initialCity={city} initialPincode={pincode} />
 
       {/* Active Filter Pills */}
       {(city || pincode) && (
         <div className="flex flex-wrap items-center gap-2 mb-6">
-          <span className="text-xs font-medium text-gray-500 mr-1">Active filters:</span>
+          <span className="text-xs font-medium text-secondary mr-1">Active filters:</span>
           {city && (
             <Link
               href={removeCityUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium rounded-full hover:bg-blue-100 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-component-primary border border-primary text-primary text-xs font-medium rounded-full hover:bg-component-hover transition-colors"
               title="Remove city filter"
             >
               <span>City: {city}</span>
@@ -120,7 +120,7 @@ export async function SearchPageContent({
           {pincode && (
             <Link
               href={removePincodeUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium rounded-full hover:bg-blue-100 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-component-primary border border-primary text-primary text-xs font-medium rounded-full hover:bg-component-hover transition-colors"
               title="Remove pincode filter"
             >
               <span>Pincode: {pincode}</span>
@@ -129,7 +129,7 @@ export async function SearchPageContent({
           )}
           <Link
             href={clearAllUrl}
-            className="text-xs font-medium text-gray-500 hover:text-gray-900 underline ml-2 transition-colors"
+            className="text-xs font-medium text-secondary hover:text-primary underline ml-2 transition-colors"
           >
             Clear all filters
           </Link>
@@ -145,7 +145,7 @@ export async function SearchPageContent({
 
       {/* Results Count & Grid or Empty State */}
       {!fetchError && products.length === 0 ? (
-        <div className="text-center py-16 px-4 bg-gray-50 border border-dashed border-gray-300 rounded-2xl my-8">
+        <div className="text-center py-16 px-4 bg-component-secondary border border-dashed border-primary rounded-md my-8">
           <div className="w-16 h-16 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8"
@@ -161,15 +161,15 @@ export async function SearchPageContent({
               />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1">
+          <h3 className="text-lg font-semibold text-primary mb-1">
             No results for &apos;{q}&apos;{city ? ` in ${city}` : ""}.
           </h3>
-          <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
+          <p className="text-sm text-secondary max-w-md mx-auto mb-6">
             Try a broader term or a different city.
           </p>
           <Link
             href="/sellers"
-            className="inline-flex items-center justify-center px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
+            className="talaro-primary-action px-5 py-2.5 text-sm"
           >
             Browse all sellers
           </Link>
@@ -177,7 +177,7 @@ export async function SearchPageContent({
       ) : (
         <>
           <div className="mb-6">
-            <p className="text-sm font-medium text-gray-600">
+            <p className="text-sm font-medium text-secondary">
               {totalCount} {totalCount === 1 ? "result" : "results"} from verified sellers
             </p>
           </div>
@@ -192,6 +192,6 @@ export async function SearchPageContent({
           </div>
         </>
       )}
-    </div>
+    </div></div>
   );
 }

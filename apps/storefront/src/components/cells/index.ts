@@ -1,19 +1,12 @@
 import { ActiveFilterElement } from './ActiveFilterElement/ActiveFilterElement';
 import { BrandFilter } from './BrandFilter/BrandFilter';
 import { CustomCarousel as Carousel } from './Carousel/Carousel';
-import { CartButton } from './CartButton/CartButton';
-import { CartItemsFooter } from './CartItemsFooter/CartItemsFooter';
-import { CartItemsHeader } from './CartItemsHeader/CartItemsHeader';
-import { CartItemsProducts } from './CartItemsProducts/CartItemsProducts';
 import { ColorFilter } from './ColorFilter/ColorFilter';
 import { ConditionFilter } from './ConditionFilter/ConditionFilter';
 import { HeadingCategories } from './HeadingCategories/HeadingCategories';
 import { LabeledInput } from './LabeledInput/LabeledInput';
 import { MobileNavbar } from './MobileNavbar/MobileNavbar';
 import { Navbar } from './Navbar/Navbar';
-import { OrderAddresses } from './OrderAddresses/OrderAddresses';
-import { OrderProductListItem } from './OrderProductListItem/OrderProductListItem';
-import { OrderTimeline } from './OrderTimeline/OrderTimeline';
 import { Pagination } from './Pagination/Pagination';
 import { PriceFilter } from './PriceFilter/PriceFilter';
 import { ProductAdditionalAttributes } from './ProductAdditionalAttributes/ProductAdditionalAttributes';
@@ -50,14 +43,7 @@ export {
   ProductDetailsSellerReviews,
   ProductDetailsFooter,
   ProductCarousel,
-  CartItemsHeader,
-  CartItemsFooter,
-  CartItemsProducts,
   HeadingCategories,
-  CartButton,
   LabeledInput,
-  OrderAddresses,
-  OrderProductListItem,
-  OrderTimeline,
   ProductAdditionalAttributes
 };

@@ -7,14 +7,13 @@ import {
   ListboxOptions,
   Transition,
 } from "@headlessui/react"
-import { Fragment, useEffect, useMemo, useState } from "react"
+import { Fragment, useMemo } from "react"
 import ReactCountryFlag from "react-country-flag"
 
 import { useRouter } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 
 import { useLocale } from "@/components/providers/Locale/LocaleProvider"
-import { updateRegionWithValidation } from "@/lib/data/cart"
 import { Label } from "@medusajs/ui"
 import { toast } from "@/lib/helpers/toast"
 
@@ -29,11 +28,6 @@ type CountrySelectProps = {
 }
 
 const CountrySelect = ({ regions }: CountrySelectProps) => {
-  const [current, setCurrent] = useState<
-    | { country: string | undefined; region: string; label: string | undefined }
-    | undefined
-  >(undefined)
-
   const countryCode = useLocale()
   const router = useRouter()
 
@@ -41,36 +35,21 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
     return regions
       ?.map((r) => {
         return r.countries?.map((c) => ({
-          country: c.iso_2,
+          country: c.iso_2 ?? "",
           region: r.id,
-          label: c.display_name,
+          label: c.display_name ?? "",
         }))
       })
       .flat()
       .sort((a, b) => (a?.label ?? "").localeCompare(b?.label ?? ""))
   }, [regions])
 
-  useEffect(() => {
-    if (countryCode) {
-      const option = options?.find((o) => o?.country === countryCode)
-      setCurrent(option)
-    }
-  }, [options, countryCode])
+  const current = options?.find((o) => o?.country === countryCode)
 
   const handleChange = async (option: CountryOption) => {
     try {
       const currentPath = window.location.pathname.split(`/${countryCode}`)[1] ?? ""
-      const result = await updateRegionWithValidation(option.country, currentPath)
-      
-      if (result.removedItems.length > 0) {
-        const itemsList = result.removedItems.join(", ")
-        toast.info({
-          title: "Cart updated",
-          description: `${itemsList} ${result.removedItems.length === 1 ? "is" : "are"} not available in ${option.label} and ${result.removedItems.length === 1 ? "was" : "were"} removed from your cart.`,
-        })
-      }
-
-      router.push(result.newPath)
+      router.push(`/${option.country}${currentPath}${window.location.search}`)
       router.refresh()
     } catch (error: any) {
       toast.error({
@@ -82,7 +61,7 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
 
   return (
     <div className="md:flex gap-2 items-center justify-end relative">
-      <Label className="label-md hidden md:block">Shipping to</Label>
+      <Label className="label-md hidden md:block">Browsing in</Label>
       <div>
         <Listbox
           onChange={handleChange}
@@ -118,7 +97,7 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <ListboxOptions className="no-scrollbar absolute z-20 overflow-auto text-small-regular bg-white border rounded-lg border-top-0 max-h-60 focus:outline-none sm:text-sm">
+              <ListboxOptions className="no-scrollbar absolute z-20 overflow-auto text-small-regular text-gray-900 bg-white border rounded-lg border-top-0 max-h-60 focus:outline-none sm:text-sm">
                 {options?.map((o, index) => {
                   return (
                     <ListboxOption

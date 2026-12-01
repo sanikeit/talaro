@@ -1,7 +1,6 @@
 import { Suspense } from "react"
 
 import { RouteFallback } from "@/components/molecules/RouteFallback/RouteFallback"
-import { CustomerTalkJsProvider } from "@/components/providers/TalkJs/CustomerTalkJsProvider"
 
 export default function UserLayout({
   children,
@@ -11,7 +10,7 @@ export default function UserLayout({
   return (
     <div className="-mt-6">
       <Suspense fallback={<RouteFallback />}>
-        <CustomerTalkJsProvider>{children}</CustomerTalkJsProvider>
+        {children}
       </Suspense>
     </div>
   )

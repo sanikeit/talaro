@@ -24,8 +24,8 @@ export default function HoldPassPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-          <div className="animate-pulse text-slate-500 font-medium">Loading hold pass...</div>
+        <div className="talaro-page min-h-screen flex items-center justify-center p-4">
+          <div className="animate-pulse text-secondary font-medium">Loading hold pass...</div>
         </div>
       }
     >

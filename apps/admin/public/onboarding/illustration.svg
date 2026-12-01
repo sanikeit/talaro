@@ -1,0 +1,8 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1000" fill="#171717"/>
+  <circle cx="1260" cy="240" r="340" fill="#262626"/>
+  <circle cx="480" cy="900" r="420" fill="#202020"/>
+  <rect x="610" y="320" width="380" height="380" rx="92" fill="#090909" stroke="#404040" stroke-width="2"/>
+  <path d="M700 416H900V466H829V604H771V466H700V416Z" fill="white"/>
+  <text x="800" y="764" text-anchor="middle" fill="#E5E5E5" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700">Talaro</text>
+</svg>

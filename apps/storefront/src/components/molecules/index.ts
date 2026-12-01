@@ -1,7 +1,6 @@
 import { Accordion } from './Accordion/Accordion';
 import { AddressForm } from './AddressForm/AddressForm';
 import { CategoryNavbar } from './CategoryNavbar/CategoryNavbar';
-import { DeleteCartItemButton } from './DeleteCartItemButton/DeleteCartItemButton';
 import { Dropdown } from './Dropdown/Dropdown';
 import { FilterCheckboxOption } from './FilterCheckboxOption/FilterCheckboxOption';
 import { GalleryCarouselItem } from './GalleryCarouselItem/GalleryCarouselItem';
@@ -9,7 +8,6 @@ import { HeaderCategoryNavbar } from './HeaderCategoryNavbar/HeaderCategoryNavba
 import { LoginForm } from './LoginForm/LoginForm';
 import { Modal } from './Modal/Modal';
 import { NavbarSearch } from './NavbarSearch/NavbarSearch';
-import { ParcelAccordion } from './ParcelAccordion/ParcelAccordion';
 import { ParentCategoryLinks } from './ParentCategoryLinks/ParentCategoryLinks';
 import { PrimeCategoryNavbar } from './PrimeCategoryNavbar/PrimeCategoryNavbar';
 import { ProductCarouselIndicator } from './ProductCarouselIndicator/ProductCarouselIndicator';
@@ -63,12 +61,10 @@ export {
   ProductReportButton,
   ProductVariants,
   HeaderCategoryNavbar,
-  DeleteCartItemButton,
   Dropdown,
   LoginForm,
   RegisterForm,
   UserNavigation,
-  ParcelAccordion,
   AddressForm,
   ProfileDetails,
   ProductListingLoadingView,

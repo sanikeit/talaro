@@ -2,7 +2,10 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { SELLER_HOLD_MODULE } from "../../../../modules/seller-hold";
 
-export const GET = async (req: MedusaRequest, res: MedusaResponse): Promise<void> => {
+export const GET = async (
+  req: MedusaRequest,
+  res: MedusaResponse,
+): Promise<void> => {
   const token = req.params.token;
 
   if (!token || typeof token !== "string") {
@@ -28,7 +31,6 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse): Promise<void
     hold.expires_at &&
     new Date(hold.expires_at) < now
   ) {
-    await sellerHoldService.updateStockHolds({ id: hold.id, status: "expired" });
     hold.status = "expired";
   }
 

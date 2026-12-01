@@ -196,3 +196,63 @@ button:disabled svg path {
 .no-arrows-number-input {
   -moz-appearance: textfield;
 }
+
+/* Talaro shared surface language: compact, neutral, and consistent with the operator panels. */
+.talaro-page {
+  @apply bg-secondary;
+}
+
+.talaro-hero {
+  @apply border-b border-primary bg-primary;
+}
+
+.talaro-eyebrow {
+  @apply inline-flex items-center gap-2 rounded-full border border-primary bg-component-secondary px-3 py-1 label-sm font-medium text-secondary;
+}
+
+.talaro-card {
+  @apply rounded-md border border-primary bg-primary p-6;
+}
+
+.talaro-icon-box {
+  @apply flex h-11 w-11 items-center justify-center rounded-sm bg-component-secondary text-primary;
+}
+
+.talaro-primary-action {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm bg-action px-6 py-3 label-md text-action-on-primary transition-colors hover:bg-action-hover active:bg-action-pressed;
+}
+
+.talaro-secondary-action {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-6 py-3 label-md text-primary transition-colors hover:bg-component-hover;
+}
+
+/* Default icon paths were authored with a dark literal fill. Use the surrounding
+   foreground color so icons remain visible on both dashboard-style dark surfaces
+   and light form fields. */
+body svg [fill="#090909"] {
+  fill: currentColor;
+}
+
+body svg [stroke="#090909"] {
+  stroke: currentColor;
+}
+
+/* Seller onboarding is a light document form within the dark storefront shell. */
+.seller-request-form input,
+.seller-request-form textarea {
+  color: rgb(var(--neutral-1000));
+}
+
+.seller-request-form input::placeholder,
+.seller-request-form textarea::placeholder {
+  color: rgb(var(--neutral-500));
+}
+
+/* Keep loading placeholders on the same dark scale as the surfaces they cover. */
+.talaro-page .animate-pulse.bg-white,
+.talaro-page .animate-pulse .bg-white,
+.talaro-page .bg-gray-100,
+.talaro-page .bg-gray-200,
+.talaro-page .bg-gray-300 {
+  background-color: rgb(var(--neutral-800));
+}

@@ -1,3 +1,4 @@
+import { penalizeReferralQuotaWorkflow } from "../workflows/seller/update-referral-quota";
 import { SubscriberArgs, type SubscriberConfig } from "@medusajs/framework";
 import { SELLER_REFERRAL_MODULE } from "../modules/seller-referral";
 
@@ -11,9 +12,11 @@ type SellerEventData = {
 export async function applySellerReputationPenalty(
   container: SubscriberArgs["container"],
   sellerId: string,
-  eventSource: string
+  eventSource: string,
 ) {
-  const sellerReferralService = container.resolve(SELLER_REFERRAL_MODULE) as any;
+  const sellerReferralService = container.resolve(
+    SELLER_REFERRAL_MODULE,
+  ) as any;
 
   // 1. Load seller_referral for the suspended/terminated seller (seller B)
   const referrals = await sellerReferralService.listSellerReferrals({
@@ -40,29 +43,12 @@ export async function applySellerReputationPenalty(
     return;
   }
 
-  // 4. Decrement referrer.invite_quota by 1 (min 0)
-  const currentQuota = Number(referrerReferral.invite_quota || 0);
-  const newQuota = Math.max(0, currentQuota - 1);
-
-  // 5. Set referrer.invite_quota_resets_at = GREATEST(now(), invite_quota_resets_at) + 90 days (freeze penalty)
-  const now = new Date();
-  const existingResetsAt = referrerReferral.invite_quota_resets_at
-    ? new Date(referrerReferral.invite_quota_resets_at)
-    : now;
-  const baseDate = existingResetsAt > now ? existingResetsAt : now;
-  const newResetsAt = new Date(baseDate.getTime() + 90 * 24 * 60 * 60 * 1000);
-
-  // 6. Log the penalty reason on the referral row
-  const penaltyReason = `Referred seller ${sellerId} was ${eventSource}. Quota decremented to ${newQuota}. Reset frozen until ${newResetsAt.toISOString()}.`;
-
-  await sellerReferralService.updateSellerReferrals([
-    {
-      id: referrerReferral.id,
-      invite_quota: newQuota,
-      invite_quota_resets_at: newResetsAt,
-      penalty_reason: penaltyReason,
+  await penalizeReferralQuotaWorkflow(container).run({
+    input: {
+      referralId: referrerReferral.id,
+      reason: `Referred seller ${sellerId} was ${eventSource}. Quota reduced and reset frozen for 90 days.`,
     },
-  ]);
+  });
 }
 
 export default async function sellerSuspendedSubscriber({

@@ -1,6 +1,6 @@
 "use client"
 
-import { OrdersPagination } from '@/components/organisms/OrdersPagination/OrdersPagination';
+import { ReviewPagination } from '@/components/organisms/ReviewPagination/ReviewPagination';
 import { SellerReview } from "../SellerReview/SellerReview"
 import { useSearchParams } from "next/navigation"
 
@@ -22,7 +22,7 @@ export const SellerReviewList = ({ reviews }: { reviews?: any[] }) => {
         <SellerReview key={review.id} review={review} />
       ))}
 
-      <OrdersPagination pages={pages} />
+      <ReviewPagination pages={pages} />
     </div>
   )
 }

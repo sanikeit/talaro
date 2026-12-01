@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 // medusa-config.ts, so it silently falls back to base "/" and 404s panel assets.
 const require = createRequire(import.meta.url)
 const { mercurDashboardPlugin } = require('@mercurjs/dashboard-sdk/vite')
+const talaroMark = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"%3E%3Crect width="96" height="96" rx="24" fill="%23090909"/%3E%3Cpath d="M24 26h48v12H55v32H41V38H24V26Z" fill="white"/%3E%3C/svg%3E'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -28,6 +29,8 @@ export default defineConfig(({ mode }) => {
       mercurDashboardPlugin({
         medusaConfigPath: '../../packages/api/medusa-config.ts',
         backendUrl,
+        name: 'Talaro Seller',
+        logo: talaroMark,
       }),
     ],
   }

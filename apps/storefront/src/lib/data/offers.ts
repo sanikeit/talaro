@@ -8,7 +8,7 @@ import { getRegion } from './regions';
 // All fields are `+`-prefixed so they MERGE with the route defaults instead of
 // replacing them. The defaults carry `product_variant.price_set.id` and the
 // `inventory_item_link.*.location_levels` fields that the computed
-// `calculated_price` / `inventory_quantity` depend on — dropping them (via an
+// `calculated_price` / `inventory_quantity` depend on. Dropping them via an
 // unprefixed field) silently yields null prices and zero stock.
 const OFFER_FIELDS =
   '+seller.logo,+seller.banner,+seller.is_premium,' +

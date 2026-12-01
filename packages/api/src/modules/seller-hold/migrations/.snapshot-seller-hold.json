@@ -388,6 +388,15 @@
           "constraint": true,
           "primary": true,
           "unique": true
+        },
+        {
+          "keyName": "idx_stock_hold_one_active_offer",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"idx_stock_hold_one_active_offer\" ON \"stock_hold\" (\"offer_id\") WHERE deleted_at IS NULL AND status IN ('requested', 'confirmed')"
         }
       ],
       "checks": [],

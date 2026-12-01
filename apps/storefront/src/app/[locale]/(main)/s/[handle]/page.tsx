@@ -25,7 +25,7 @@ export async function generateMetadata({
     const data = await res.json();
     const seller = data.seller;
     const locationStr = seller.city ? ` in ${seller.city}` : "";
-    const rawDesc = `${seller.name}${locationStr} — verified supplier on Talaro.${seller.description ? " " + seller.description : ""}`;
+    const rawDesc = `${seller.name}${locationStr}. Verified supplier on Talaro.${seller.description ? " " + seller.description : ""}`;
 
     return {
       title: seller.name || "Seller",

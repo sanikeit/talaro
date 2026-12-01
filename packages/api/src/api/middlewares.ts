@@ -7,6 +7,7 @@ import type {
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import { seedSellerShippingProfile } from "../workflows/seller/seed-shipping-profile";
 import { SELLER_INVITE_MODULE } from "../modules/seller-invite";
+import { rejectStoreCommerce } from "../utils/connector-only";
 import { rateLimitMiddleware } from "../utils/rate-limiter";
 
 // ---------------------------------------------------------------------------
@@ -155,8 +156,10 @@ async function resolveOfferShippingProfile(
 ): Promise<void> {
   console.log("[resolveOfferShippingProfile] CALLED with body:", req.body);
   const sellerId =
-    (req as any).seller_context?.seller_id ||
-    (req.headers["x-seller-id"] as string);
+    (req as any).seller_context?.seller_id;
+  if (!sellerId) {
+    return next(new MedusaError(MedusaError.Types.UNAUTHORIZED, "Seller context required."));
+  }
   const body = req.body as Record<string, any> | undefined;
 
   if (!body) {
@@ -235,7 +238,7 @@ function publicCorsMiddleware(
   );
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, x-publishable-api-key, x-invite-code, x-seller-id, *"
+    "Content-Type, Authorization, x-publishable-api-key, x-invite-code, *"
   );
   res.setHeader("Access-Control-Allow-Credentials", "true");
 
@@ -249,6 +252,8 @@ function publicCorsMiddleware(
 
 export default defineMiddlewares({
   routes: [
+    // Global middleware runs before inherited route handlers, for every HTTP method.
+    { matcher: "/", middlewares: [rejectStoreCommerce] },
     // --- CORS for health check and public endpoints ---
     {
       matcher: "/health",

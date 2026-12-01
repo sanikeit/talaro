@@ -30,7 +30,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
         type="button"
         disabled
         title="This item is currently reserved on courtesy hold by another buyer."
-        className="inline-flex items-center justify-center px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold rounded-lg cursor-not-allowed opacity-90"
+        className="inline-flex items-center justify-center px-3 py-2 bg-component-primary text-secondary border border-primary text-xs font-semibold rounded-md cursor-not-allowed opacity-90"
       >
         <span>Held (24h)</span>
       </button>
@@ -42,7 +42,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
       <button
         type="button"
         onClick={() => setModalOpen(true)}
-        className="inline-flex items-center justify-center px-3 py-2 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 text-xs font-semibold rounded-lg transition-colors shadow-2xs"
+        className="inline-flex items-center justify-center px-3 py-2 border border-primary hover:bg-component-primary text-primary text-xs font-semibold rounded-md transition-colors"
       >
         <span>24h hold</span>
       </button>

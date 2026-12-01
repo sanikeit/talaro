@@ -33,13 +33,14 @@ export async function SellersPageContent({ searchParams }: SellersPageContentPro
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="talaro-page min-h-screen">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
       {/* Title & Subtitle */}
       <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 mb-2">
+        <h1 className="text-3xl font-bold tracking-tight text-primary mb-2">
           Find verified local suppliers near you
         </h1>
-        <p className="text-base text-gray-600">
+        <p className="text-base text-secondary">
           Every seller is verified. Contact directly on WhatsApp.
         </p>
       </div>
@@ -49,15 +50,15 @@ export async function SellersPageContent({ searchParams }: SellersPageContentPro
 
       {/* Error state */}
       {fetchError && (
-        <div className="p-4 mb-6 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-4 mb-6 rounded-md bg-component-secondary border border-primary text-primary text-sm">
           {fetchError}
         </div>
       )}
 
       {/* Seller Grid or Empty State */}
       {!fetchError && sellers.length === 0 ? (
-        <div className="text-center py-16 px-4 bg-gray-50 border border-dashed border-gray-300 rounded-2xl my-8">
-          <div className="w-16 h-16 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div className="text-center py-16 px-4 bg-component-secondary border border-dashed border-primary rounded-md my-8">
+          <div className="w-16 h-16 bg-component-primary text-secondary rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8"
               fill="none"
@@ -72,15 +73,15 @@ export async function SellersPageContent({ searchParams }: SellersPageContentPro
               />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1">
+          <h3 className="text-lg font-semibold text-primary mb-1">
             {city
               ? `No verified sellers in ${city} yet.`
               : pincode
               ? `No verified sellers in pincode ${pincode} yet.`
               : "No verified sellers found yet."}
           </h3>
-          <p className="text-sm text-gray-500 max-w-md mx-auto">
-            We&apos;re onboarding shops in your area — check back soon.
+          <p className="text-sm text-secondary max-w-md mx-auto">
+            No sellers are available in this area yet.
           </p>
         </div>
       ) : (
@@ -90,6 +91,7 @@ export async function SellersPageContent({ searchParams }: SellersPageContentPro
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

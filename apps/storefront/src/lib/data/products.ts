@@ -79,7 +79,7 @@ export const getSearchFacets = async (): Promise<SearchFacets> => {
 };
 
 /**
- * Products in Mercur are master products from a single shared catalog — they are
+ * Products are master products from a single shared catalog. They are
  * not owned by a seller. Seller-scoped listings and per-seller price/inventory
  * come from offers, not from a product→seller relation; use `lib/data/offers.ts`.
  *

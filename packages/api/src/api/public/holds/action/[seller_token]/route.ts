@@ -1,284 +1,107 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
+import { randomBytes, timingSafeEqual } from "crypto";
 import { SELLER_HOLD_MODULE } from "../../../../../modules/seller-hold";
+import { transitionHoldWorkflow } from "../../../../../workflows/holds";
 
-function renderCardHtml(params: {
-  title: string;
-  badge: { text: string; bg: string; color: string };
-  heading: string;
-  message: string;
-  details?: { label: string; value: string }[];
-  accentColor: string;
-}): string {
-  const detailsHtml = (params.details || [])
-    .map(
-      (d) =>
-        `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:14px;"><span style="color:#6b7280;">${d.label}</span><strong style="color:#111827;text-align:right;">${d.value}</strong></div>`
-    )
-    .join("");
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>${params.title} - Talaro</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f9fafb;
-      color: #111827;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 28px 24px;
-      width: 100%;
-      max-width: 440px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      background: ${params.badge.bg};
-      color: ${params.badge.color};
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: #111827;
-    }
-    p.desc {
-      font-size: 15px;
-      line-height: 1.5;
-      color: #4b5563;
-      margin-bottom: 24px;
-    }
-    .details-box {
-      background: #fdfdfd;
-      border: 1px solid #f3f4f6;
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 24px;
-      text-align: left;
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 12px;
-      background: ${params.accentColor};
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      border-radius: 8px;
-      text-decoration: none;
-      text-align: center;
-      transition: opacity 0.15s;
-    }
-    .btn:hover { opacity: 0.9; }
-    .footer {
-      margin-top: 20px;
-      font-size: 12px;
-      color: #9ca3af;
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="badge">${params.badge.text}</div>
-    <h1>${params.heading}</h1>
-    <p class="desc">${params.message}</p>
-    ${params.details && params.details.length ? `<div class="details-box">${detailsHtml}</div>` : ""}
-    <a href="/seller" class="btn">Go to Seller Dashboard</a>
-    <div class="footer">Talaro Verified Local Marketplace</div>
-  </div>
-</body>
-</html>`;
+export const escapeHtml = (value: unknown) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
+  );
+export function renderPage(hold: any, title: string, nonce: string) {
+  const actionable =
+    hold.status === "requested" && new Date(hold.expires_at) > new Date();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Courtesy hold — Talaro</title><style>
+  *{box-sizing:border-box}body{margin:0;padding:24px;background:#f9fafb;color:#111827;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:460px;margin:32px auto;padding:28px;background:white;border:1px solid #e5e7eb;border-radius:16px;overflow-wrap:anywhere}
+  h1{font-size:24px}label,input,button{display:block;width:100%}input,button{padding:12px;margin:10px 0;border:1px solid #d1d5db;border-radius:8px;font:inherit}
+  button{background:#166534;color:white;cursor:pointer}button[value=reject]{background:#fff;color:#991b1b}a{color:#2563eb}
+  </style></head><body>
+  <main><h1>Courtesy hold request</h1><p>${escapeHtml(title)}</p><p>Buyer: ${escapeHtml(hold.buyer_name)} (${escapeHtml(hold.buyer_phone)})</p>
+  <p>Status: ${escapeHtml(hold.status)}</p><p>${escapeHtml(hold.rejection_reason)}</p>
+  ${
+    actionable
+      ? `<p>Please choose whether you can set this item aside for 24 hours. No payment is collected.</p>
+  <form method="post" action="/public/holds/action/${encodeURIComponent(hold.seller_token)}">
+    <input type="hidden" name="csrf" value="${escapeHtml(nonce)}">
+    <label>Reason (optional) <input name="reason" maxlength="500"></label>
+    <button name="action" value="confirm" type="submit">Confirm 24-hour hold</button>
+    <button name="action" value="reject" type="submit">Decline hold</button>
+  </form>`
+      : "<p>This request has been processed or its response window has ended.</p>"
+  }
+  <a href="/seller">Seller dashboard</a></main></body></html>`;
 }
-
-export const GET = async (req: MedusaRequest, res: MedusaResponse): Promise<void> => {
-  const sellerToken = req.params.seller_token;
-  const action = (req.query.action as string)?.toLowerCase();
-  const reason = (req.query.reason as string) || "Item unavailable";
-
-  if (!sellerToken) {
-    res.status(400).type("html").send(
-      renderCardHtml({
-        title: "Invalid Request",
-        badge: { text: "Error", bg: "#fee2e2", color: "#991b1b" },
-        heading: "Invalid Link",
-        message: "No action token was provided.",
-        accentColor: "#2563eb",
-      })
-    );
-    return;
-  }
-
-  const sellerHoldService = req.scope.resolve(SELLER_HOLD_MODULE) as any;
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
-  const now = new Date();
-
-  const holds = await sellerHoldService.listStockHolds({ seller_token: sellerToken });
-  const hold = holds?.[0];
-
+function headers(res: MedusaResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  );
+}
+export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
+  headers(res);
+  const service = req.scope.resolve(SELLER_HOLD_MODULE) as any;
+  const [hold] = await service.listStockHolds({
+    seller_token: req.params.seller_token,
+  });
   if (!hold) {
-    res.status(404).type("html").send(
-      renderCardHtml({
-        title: "Hold Not Found",
-        badge: { text: "Not Found", bg: "#fee2e2", color: "#991b1b" },
-        heading: "Request Not Found",
-        message: "This hold request does not exist or may have expired.",
-        accentColor: "#2563eb",
-      })
-    );
+    res.status(404).send("Hold not found.");
     return;
   }
-
-  // Fetch offer & product
-  let productTitle = "Item";
-  let priceStr = "N/A";
-  try {
-    const { data: offers } = await query.graph({
-      entity: "offer",
-      fields: ["id", "product.title", "prices.*"],
-      filters: { id: hold.offer_id },
-    });
-    const offer = offers?.[0];
-    if (offer?.product?.title) productTitle = offer.product.title;
-    const priceObj =
-      offer?.prices?.find((p: any) => p.currency_code?.toLowerCase() === "inr") ||
-      offer?.prices?.[0];
-    if (priceObj) priceStr = `₹${Math.round(priceObj.amount)}`;
-  } catch (_e) {}
-
-  // Check if already processed
-  if (hold.status !== "requested") {
-    res.status(200).type("html").send(
-      renderCardHtml({
-        title: "Already Processed",
-        badge: { text: hold.status.toUpperCase(), bg: "#e0f2fe", color: "#0369a1" },
-        heading: "Already Processed",
-        message: `This hold request was previously marked as <strong>${hold.status}</strong>.`,
-        details: [
-          { label: "Product", value: productTitle },
-          { label: "Price", value: priceStr },
-          { label: "Buyer", value: `${hold.buyer_name || "Buyer"} (${hold.buyer_phone})` },
-          { label: "Status", value: hold.status.toUpperCase() },
-        ],
-        accentColor: "#2563eb",
-      })
-    );
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
+  const { data } = await query.graph({
+    entity: "offer",
+    fields: ["product.title"],
+    filters: { id: hold.offer_id },
+  });
+  const nonce = randomBytes(32).toString("hex");
+  res.setHeader(
+    "Set-Cookie",
+    `hold_csrf=${nonce}; Path=/public/holds/action/; HttpOnly; SameSite=Strict${req.secure ? "; Secure" : ""}; Max-Age=900`,
+  );
+  res
+    .type("html")
+    .send(renderPage(hold, data[0]?.product?.title || "Item", nonce));
+};
+export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
+  headers(res);
+  const body = req.body as any;
+  const cookie = req.headers.cookie
+    ?.split(";")
+    .map((s) => s.trim())
+    .find((s) => s.startsWith("hold_csrf="))
+    ?.slice(10);
+  if (
+    !cookie ||
+    !/^[a-f0-9]{64}$/.test(cookie) ||
+    typeof body?.csrf !== "string" ||
+    !/^[a-f0-9]{64}$/.test(body.csrf) ||
+    cookie.length !== body.csrf.length ||
+    !timingSafeEqual(Buffer.from(cookie), Buffer.from(body.csrf))
+  ) {
+    res.status(403).send("Please reopen the action link and submit the form.");
     return;
   }
-
-  // Check if expired
-  if (hold.expires_at && new Date(hold.expires_at) < now) {
-    await sellerHoldService.updateStockHolds({ id: hold.id, status: "expired" });
-    res.status(200).type("html").send(
-      renderCardHtml({
-        title: "Request Expired",
-        badge: { text: "Expired", bg: "#f3f4f6", color: "#6b7280" },
-        heading: "Request Window Expired",
-        message: "The 4-hour window for confirming this hold has passed.",
-        accentColor: "#4b5563",
-      })
-    );
+  if (!["confirm", "reject"].includes(body.action)) {
+    res.status(400).send("Invalid action.");
     return;
   }
-
-  if (action === "confirm") {
-    // 24 hours confirmation from now
-    const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    await sellerHoldService.updateStockHolds({
-      id: hold.id,
-      status: "confirmed",
-      seller_action: "confirm",
-      responded_at: now,
-      expires_at: expiresAt,
-    });
-
-    const expTimeFormatted = expiresAt.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-      timeZone: "Asia/Kolkata",
-    });
-    const expDateFormatted = expiresAt.toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      timeZone: "Asia/Kolkata",
-    });
-
-    res.status(200).type("html").send(
-      renderCardHtml({
-        title: "Hold Confirmed",
-        badge: { text: "ACTIVE HOLD", bg: "#dcfce7", color: "#15803d" },
-        heading: "✅ 24-Hour Hold Confirmed!",
-        message: `You've reserved this item for <strong>${hold.buyer_name || "the buyer"}</strong>. They have been instructed to visit your shop within 24 hours.`,
-        details: [
-          { label: "Product", value: productTitle },
-          { label: "Price", value: priceStr },
-          { label: "Buyer", value: `${hold.buyer_name || "Buyer"} (${hold.buyer_phone})` },
-          { label: "Reserved Until", value: `${expDateFormatted}, ${expTimeFormatted}` },
-        ],
-        accentColor: "#16a34a",
-      })
-    );
-    return;
-  }
-
-  if (action === "reject") {
-    await sellerHoldService.updateStockHolds({
-      id: hold.id,
-      status: "rejected",
-      seller_action: "reject",
-      rejection_reason: reason,
-      responded_at: now,
-    });
-
-    res.status(200).type("html").send(
-      renderCardHtml({
-        title: "Hold Declined",
-        badge: { text: "DECLINED", bg: "#fee2e2", color: "#991b1b" },
-        heading: "❌ Hold Request Declined",
-        message: "You declined this courtesy hold. The buyer will see the item is unavailable for hold.",
-        details: [
-          { label: "Product", value: productTitle },
-          { label: "Buyer", value: `${hold.buyer_name || "Buyer"}` },
-          { label: "Reason", value: reason },
-        ],
-        accentColor: "#dc2626",
-      })
-    );
-    return;
-  }
-
-  // If no action query param provided, show prompt with two buttons
-  res.status(200).type("html").send(
-    renderCardHtml({
-      title: "Action Required",
-      badge: { text: "PENDING", bg: "#fef3c7", color: "#b45309" },
-      heading: "Confirm or Decline Hold",
-      message: `Please confirm if you can hold <strong>${productTitle}</strong> (${priceStr}) for <strong>${hold.buyer_name || "Buyer"}</strong>.`,
-      details: [
-        { label: "Product", value: productTitle },
-        { label: "Price", value: priceStr },
-        { label: "Buyer", value: `${hold.buyer_name || "Buyer"} (${hold.buyer_phone})` },
-      ],
-      accentColor: "#2563eb",
-    })
+  await transitionHoldWorkflow(req.scope).run({
+    input: {
+      seller_token: req.params.seller_token,
+      action: body.action,
+      reason: body.reason,
+    },
+  });
+  res.redirect(
+    303,
+    `/public/holds/action/${encodeURIComponent(req.params.seller_token)}`,
   );
 };

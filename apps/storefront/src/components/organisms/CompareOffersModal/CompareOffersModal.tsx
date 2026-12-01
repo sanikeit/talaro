@@ -1,13 +1,10 @@
 "use client"
+import { OfferContact } from "@/components/cells/OfferContact/OfferContact"
 
 import { Badge } from '@/components/atoms/Badge/Badge';
-import { Button } from '@/components/atoms/Button/Button';
 import { SellerAvatar } from "@/components/cells/SellerAvatar/SellerAvatar"
 import { Modal } from "@/components/molecules/Modal/Modal"
-import { useCartContext } from "@/components/providers"
-import { useCartDrawer } from "@/components/providers/Cart/drawer"
 import { convertToLocale } from "@/lib/helpers/money"
-import { toast } from "@/lib/helpers/toast"
 import {
   getOfferAmount,
   getOfferStock,
@@ -27,45 +24,8 @@ export const CompareOffersModal = ({
   variantLabel?: string
   onClose: () => void
 }) => {
-  const { addToCart } = useCartContext()
-  const { openDrawer } = useCartDrawer()
 
   const ranked = rankOffers(offers)
-
-  const handleAdd = async (offer: StoreOffer) => {
-    const total = getOfferAmount(offer) ?? 0
-    const subtotal = offer.calculated_price?.calculated_amount_without_tax ?? total
-
-    onClose()
-    openDrawer()
-
-    try {
-      await addToCart({
-        offerId: offer.id,
-        quantity: 1,
-        countryCode: locale,
-        optimisticItem: {
-          currencyCode: offer.calculated_price?.currency_code || "eur",
-          item: {
-            thumbnail: offer.product?.thumbnail || "",
-            product_title: offer.product?.title,
-            quantity: 1,
-            subtotal,
-            total,
-            tax_total: total - subtotal,
-            variant_id: offer.variant_id,
-            product_id: offer.product_id,
-            metadata: { offer_id: offer.id },
-          },
-        },
-      })
-    } catch (error) {
-      toast.error({
-        title: "Error adding to cart",
-        description: "This offer does not have the required inventory",
-      })
-    }
-  }
 
   return (
     <Modal
@@ -110,7 +70,7 @@ export const CompareOffersModal = ({
                     )}
                   </div>
                   <p className="label-sm text-secondary">
-                    {buyable ? `${stock} in stock` : "Out of stock"}
+                    {amount === null ? "Not available" : stock > 0 ? `${stock} in stock` : "Out of stock"}
                   </p>
                 </div>
               </div>
@@ -120,18 +80,11 @@ export const CompareOffersModal = ({
                     ? convertToLocale({
                         amount,
                         currency_code:
-                          offer.calculated_price?.currency_code || "eur",
+                          offer.calculated_price?.currency_code || "inr",
                       })
-                    : "—"}
+                    : "Not available"}
                 </span>
-                <Button
-                  size="small"
-                  onClick={() => handleAdd(offer)}
-                  disabled={!buyable}
-                  data-testid="compare-offer-add-to-cart"
-                >
-                  Add to cart
-                </Button>
+                <OfferContact offer={offer} />
               </div>
             </div>
           )

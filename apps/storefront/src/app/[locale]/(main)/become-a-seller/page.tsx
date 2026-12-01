@@ -9,52 +9,53 @@ export const metadata: Metadata = {
 
 export default function BecomeASellerPage() {
   return (
-    <div className="container mx-auto px-4 py-12 max-w-4xl">
+    <div className="talaro-page min-h-full">
+      <div className="container mx-auto max-w-4xl px-4 py-12">
       <div className="text-center mb-12">
-        <span className="text-xs uppercase tracking-wider font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+        <span className="talaro-eyebrow">
           Seller Onboarding
         </span>
-        <h1 className="text-4xl font-extrabold text-gray-900 mt-4 mb-3">
+        <h1 className="heading-lg text-primary mt-4 mb-3">
           Sell to Thousands of Local Buyers
         </h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+        <p className="heading-sm text-secondary max-w-2xl mx-auto">
           Talaro connects verified local shops and suppliers directly with buyers and businesses across every category via WhatsApp.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 bg-blue-100 text-blue-600 font-bold rounded-lg flex items-center justify-center mb-4">
+        <div className="talaro-card">
+          <div className="talaro-icon-box mb-4 font-semibold">
             1
           </div>
-          <h3 className="text-base font-semibold text-gray-900 mb-2">
+          <h3 className="heading-sm text-primary mb-2">
             Submit Verification
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-md text-secondary">
             Submit your business name, contact info, storefront photo, and bill book proof for admin verification.
           </p>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 bg-emerald-100 text-emerald-600 font-bold rounded-lg flex items-center justify-center mb-4">
+        <div className="talaro-card">
+          <div className="talaro-icon-box mb-4 font-semibold">
             2
           </div>
-          <h3 className="text-base font-semibold text-gray-900 mb-2">
+          <h3 className="heading-sm text-primary mb-2">
             Receive Invite Code
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-md text-secondary">
             Once approved by our team, you receive a single-use registration invite code via SMS or email.
           </p>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 bg-purple-100 text-purple-600 font-bold rounded-lg flex items-center justify-center mb-4">
+        <div className="talaro-card">
+          <div className="talaro-icon-box mb-4 font-semibold">
             3
           </div>
-          <h3 className="text-base font-semibold text-gray-900 mb-2">
+          <h3 className="heading-sm text-primary mb-2">
             Start Selling Direct
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-md text-secondary">
             List your inventory in INR. Buyers find your shop and message you directly on WhatsApp for orders.
           </p>
         </div>
@@ -65,19 +66,20 @@ export default function BecomeASellerPage() {
         <SellerRequestForm />
       </div>
 
-      <div className="bg-gray-50 border border-gray-200 rounded-2xl p-8 text-center">
-        <h2 className="text-xl font-bold text-gray-900 mb-2">
+      <div className="rounded-md border border-primary bg-component-secondary p-8 text-center">
+        <h2 className="heading-sm text-primary mb-2">
           Want to explore first?
         </h2>
-        <p className="text-sm text-gray-600 mb-6 max-w-xl mx-auto">
+        <p className="text-md text-secondary mb-6 max-w-xl mx-auto">
           See how other verified suppliers showcase their shops and products on Talaro.
         </p>
         <Link
           href="/sellers"
-          className="inline-flex items-center justify-center px-6 py-3 border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium text-sm rounded-xl transition-colors"
+          className="talaro-secondary-action"
         >
           Browse Existing Sellers
         </Link>
+      </div>
       </div>
     </div>
   );

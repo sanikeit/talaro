@@ -1,13 +1,10 @@
 "use client"
+import { OfferContact } from "@/components/cells/OfferContact/OfferContact"
 
 import Image from "next/image"
 
-import { Button } from '@/components/atoms/Button/Button';
-import { toast } from "@/lib/helpers/toast"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
-import { useCartContext } from "@/components/providers"
-import { useCartDrawer } from "@/components/providers/Cart/drawer"
-import { getOfferAmount, getOfferStock, type StoreOffer } from "@/lib/helpers/buybox"
+import { getOfferAmount, type StoreOffer } from "@/lib/helpers/buybox"
 import { convertToLocale } from "@/lib/helpers/money"
 import { cn } from "@/lib/utils"
 
@@ -20,62 +17,17 @@ export const OfferCard = ({
   locale: string
   className?: string
 }) => {
-  const { addToCart, cart, isAddingItem } = useCartContext()
-  const { openDrawer } = useCartDrawer()
 
   const product = offer.product
   const productName = String(product?.title || "Product")
 
   const amount = getOfferAmount(offer)
-  const currency = offer.calculated_price?.currency_code || cart?.currency_code || "eur"
-  const stock = getOfferStock(offer)
+  const currency = offer.calculated_price?.currency_code || "inr"
 
   const hasPrice = amount !== null
   const displayPrice = hasPrice
     ? convertToLocale({ amount: amount as number, currency_code: currency })
     : null
-
-  const quantityInCart =
-    cart?.items?.find((item) => item.metadata?.offer_id === offer.id)?.quantity ?? 0
-  const isStockMaxLimitReached = quantityInCart >= stock
-  const isAddToCartDisabled = !hasPrice || !stock || isStockMaxLimitReached
-
-  const handleAddToCart = async () => {
-    if (isAddToCartDisabled) return
-
-    const total = amount as number
-    const subtotal =
-      offer.calculated_price?.calculated_amount_without_tax ?? total
-
-    openDrawer()
-
-    try {
-      await addToCart({
-        offerId: offer.id,
-        quantity: 1,
-        countryCode: locale,
-        optimisticItem: {
-          currencyCode: currency,
-          item: {
-            thumbnail: product?.thumbnail || "",
-            product_title: product?.title,
-            quantity: 1,
-            subtotal,
-            total,
-            tax_total: total - subtotal,
-            variant_id: offer.variant_id,
-            product_id: offer.product_id,
-            metadata: { offer_id: offer.id },
-          },
-        },
-      })
-    } catch (error) {
-      toast.error({
-        title: "Error adding to cart",
-        description: "This offer does not have the required inventory",
-      })
-    }
-  }
 
   return (
     <div
@@ -129,15 +81,7 @@ export const OfferCard = ({
             )}
           </div>
         </LocalizedClientLink>
-        <Button
-          onClick={handleAddToCart}
-          disabled={isAddToCartDisabled}
-          loading={isAddingItem}
-          className="w-full uppercase py-3 flex justify-center"
-          data-testid="offer-card-add-to-cart-button"
-        >
-          {!hasPrice ? "NOT AVAILABLE" : stock ? "ADD TO CART" : "OUT OF STOCK"}
-        </Button>
+        <OfferContact offer={offer} className="w-full" />
       </div>
     </div>
   )

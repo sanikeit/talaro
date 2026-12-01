@@ -22,7 +22,7 @@ export const ChildCategories = ({ categories, onLinkClick, title }: Props) => {
           key={category.id}
           href={`/categories/${category.handle}`}
           onClick={onLinkClick}
-          className="label-md text-primary hover:text-action transition-colors py-1"
+          className="label-md text-primary hover:text-primary transition-colors py-1"
         >
           {category.name}
         </LocalizedClientLink>
@@ -30,4 +30,3 @@ export const ChildCategories = ({ categories, onLinkClick, title }: Props) => {
     </div>
   )
 }
-

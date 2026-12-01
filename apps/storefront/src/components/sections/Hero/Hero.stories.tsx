@@ -16,7 +16,7 @@ export const FirstStory: Story = {
     paragraph: "Buy, sell, and discover pre-loved from the trendiest brands.",
     image: "/images/hero/Image.jpg",
     buttons: [
-      { label: "Buy now", path: "#" },
+      { label: "Browse sellers", path: "/sellers" },
       { label: "Sell now", path: "3" },
     ],
   },

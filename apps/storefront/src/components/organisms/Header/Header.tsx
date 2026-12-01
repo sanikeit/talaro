@@ -2,10 +2,8 @@ import Image from "next/image"
 import { Suspense } from "react"
 import { HttpTypes } from "@medusajs/types"
 
-import { CartButton } from '@/components/cells/CartButton/CartButton';
 import { MobileNavbar } from '@/components/cells/MobileNavbar/MobileNavbar';
 import { Navbar } from '@/components/cells/Navbar/Navbar';
-import { CartIcon } from "@/icons"
 import CountrySelector from "@/components/molecules/CountrySelector/CountrySelector"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
 import { listCategories } from "@/lib/data/categories"
@@ -37,10 +35,10 @@ export const Header = async () => {
         <div className="flex lg:justify-center lg:w-1/3 items-center pl-4 lg:pl-0">
           <LocalizedClientLink href="/" className="text-2xl font-bold" data-testid="header-logo-link">
             <Image
-              src="/Logo.svg"
+              src="/Talaro-light.svg"
               width={126}
               height={40}
-              alt="Logo"
+              alt="Talaro"
               priority
             />
           </LocalizedClientLink>
@@ -49,15 +47,6 @@ export const Header = async () => {
           <CountrySelector regions={regions} />
           <Suspense fallback={<HeaderAccountFallback />}>
             <HeaderAccount />
-          </Suspense>
-          <Suspense
-            fallback={
-              <LocalizedClientLink href="/cart" aria-label="Go to cart" className="flex">
-                <CartIcon size={20} />
-              </LocalizedClientLink>
-            }
-          >
-            <CartButton />
           </Suspense>
         </div>
       </div>

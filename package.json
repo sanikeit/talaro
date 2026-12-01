@@ -1,5 +1,5 @@
 {
-  "name": "my-mercur",
+  "name": "talaro-marketplace",
   "private": true,
   "scripts": {
     "build": "turbo run build",

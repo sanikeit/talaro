@@ -1,6 +1,6 @@
 export default function SellersLoading() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="talaro-page min-h-screen"><div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
         <div className="h-9 w-80 bg-gray-200 animate-pulse rounded-md mb-2" />
         <div className="h-5 w-96 bg-gray-100 animate-pulse rounded-md" />
@@ -34,6 +34,6 @@ export default function SellersLoading() {
           </div>
         ))}
       </div>
-    </div>
+    </div></div>
   );
 }

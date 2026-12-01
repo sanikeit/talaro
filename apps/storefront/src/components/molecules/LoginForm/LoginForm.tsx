@@ -10,7 +10,7 @@ import { FieldError, FieldValues, FormProvider, useForm, useFormContext } from '
 import { Button } from '@/components/atoms/Button/Button';
 import { Alert } from '@/components/atoms/Alert/Alert';
 import { LabeledInput } from '@/components/cells/LabeledInput/LabeledInput';
-import { login, transferCart } from '@/lib/data/customer';
+import { login } from '@/lib/data/customer';
 import { toast } from '@/lib/helpers/toast';
 
 import { LoginFormData, loginFormSchema } from './schema';
@@ -52,7 +52,6 @@ const Form = () => {
 
     if (res.success) {
       router.push('/user');
-      await transferCart();
     } else {
       toast.error({ title: res.message || 'An error occurred. Please try again.' });
     }

@@ -4,9 +4,7 @@ import './globals.css';
 
 import { Toaster } from '@medusajs/ui';
 
-import { retrieveCart } from '@/lib/data/cart';
 
-import { Providers } from './providers';
 
 export const metadata: Metadata = {
   title: {
@@ -25,7 +23,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cartPromise = retrieveCart();
 
   // LocaleProvider sets the visitor's language once the [locale] segment renders.
   const htmlLang = 'en';
@@ -57,34 +54,16 @@ export default function RootLayout({
         />
         <link
           rel="preconnect"
-          href="https://mercur-connect.s3.eu-central-1.amazonaws.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="dns-prefetch"
-          href="https://mercur-connect.s3.eu-central-1.amazonaws.com"
-        />
-        <link
-          rel="preconnect"
           href="https://s3.eu-central-1.amazonaws.com"
           crossOrigin="anonymous"
         />
         <link
           rel="dns-prefetch"
           href="https://s3.eu-central-1.amazonaws.com"
-        />
-        <link
-          rel="preconnect"
-          href="https://api.mercurjs.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="dns-prefetch"
-          href="https://api.mercurjs.com"
         />
       </head>
       <body className="relative bg-primary text-secondary antialiased">
-        <Providers cartPromise={cartPromise}>{children}</Providers>
+        {children}
         <Toaster position="top-right" />
       </body>
     </html>
