@@ -20,7 +20,7 @@
   "scripts": {
     "build": "medusa build && node ./scripts/bundle-dashboards.mjs",
     "seed": "medusa exec ./src/scripts/seed.ts",
-    "start": "NODE_OPTIONS=--max-old-space-size=384 medusa start -H 0.0.0.0 -p ${PORT:-9000}",
+    "start": "bun ./scripts/seed-if-needed.mjs && NODE_OPTIONS=--max-old-space-size=384 medusa start -H 0.0.0.0 -p ${PORT:-9000}",
     "dev": "medusa develop",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
