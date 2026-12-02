@@ -124,3 +124,26 @@ standalone traced files outside the tracing root due to those symlinks: this val
 compilation/types, not the portability of that local standalone output. A normal
 fresh install and deployment artifact smoke test should run on a machine with free
 disk space.
+
+
+## Pre-pilot device testing
+
+Not yet tested on a real Android device. Complete these checks in the week before
+father's shop goes live; browser emulation does not replace a physical device.
+
+- [ ] On Android Chrome and an older Android WebView, confirm the sticky bar's
+  backdrop blur renders correctly. A solid fallback is acceptable; broken blur is not.
+- [ ] Check the seller name **शर्मा किराना स्टोर** and confirm the downloaded
+  Noto Sans Devanagari font is used, rather than a system fallback.
+- [ ] Focus search with the on-screen keyboard open. Confirm the sticky bar does
+  not cover the keyboard, input, suggestions, or the focused control.
+- [ ] Tap WhatsApp, Call, and Hold with a thumb and confirm all 44px targets work.
+- [ ] Test light/dark system settings, a saved manual theme, reload persistence,
+  reduced transparency, and reduced motion.
+- [ ] Verify Hold stays unavailable on a 404 or network failure and explains why;
+  a 200 from the API enables available offers. Complete one hold on disposable
+  test data and verify the existing confirmation flow.
+
+The sticky bar opens WhatsApp directly. Contact-click tracking is intentionally
+deferred; no tracking stub is installed. `GET /public/holds` is a read-only
+capability response alongside the existing hold-creation POST handler.
