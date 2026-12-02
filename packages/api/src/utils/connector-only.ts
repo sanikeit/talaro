@@ -3,7 +3,7 @@ import type { MedusaRequest, MedusaResponse, MedusaNextFunction } from "@medusaj
 // Keep the underlying Medusa modules for catalog/pricing and dashboard compatibility.
 // Disable every HTTP entry into the buyer transaction lifecycle, including existing
 // carts, manual payments, split orders, transfers, returns and payment webhooks.
-const transactionPath = /^\/(?:store\/(?:carts|checkout|orders|order-groups|order-edits|payment-collections|payment-providers|payments|shipping-options|returns|return-reasons|claims|exchanges|customers\/[^/]+\/orders)(?:\/|$)|hooks\/payment(?:\/|$))/i;
+const transactionPath = /^\/(?:store\/(?:carts|checkout|orders|order-groups|order-edits|payment-collections|payment-providers|payment-sessions|payments|shipping-options|fulfillments|returns|return-reasons|claims|exchanges|customers\/[^/]+\/(?:orders|order-groups|payment-methods))(?:\/|$)|hooks\/payment(?:\/|$))/i;
 
 // Customer reads AND profile/address mutations can expand relations in their
 // response. Reject order selectors before Medusa's allowed-field validator;

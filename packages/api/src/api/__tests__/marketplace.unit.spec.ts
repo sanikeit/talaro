@@ -1,6 +1,6 @@
 import { GET as catalog } from '../public/products/route';
 import { POST as requestSeller } from '../public/seller-requests/route';
-import { POST as requestHold } from '../public/holds/route';
+import { GET as holdAvailability, POST as requestHold } from '../public/holds/route';
 import { POST as confirmHold } from '../vendor/holds/[id]/confirm/route';
 import { POST as invite } from '../vendor/invites/route';
 import { isSellerQualifiedForQuota } from '../../utils/quota-qualification';
@@ -291,5 +291,17 @@ describe('invite creation compensation', () => {
       expect(mockPg.getInvite()).toEqual(expect.objectContaining({ status: 'active', max_uses: 1, use_count: 0, referred_by_seller_id: 'seller_1' }));
       expect(mockPg.getReferral().invite_quota).toBe(1);
     }
+  });
+});
+
+
+describe('hold availability capability', () => {
+  it('reports implemented hold support without reading or mutating buyer data', async () => {
+    const res = { setHeader: jest.fn(), status: jest.fn(), json: jest.fn() };
+    res.status.mockReturnValue(res);
+    await holdAvailability({} as any, res as any);
+    expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({ available: true });
   });
 });

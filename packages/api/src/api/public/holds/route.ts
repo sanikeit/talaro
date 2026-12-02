@@ -1,6 +1,16 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { createHoldWorkflow } from "../../../workflows/holds";
 
+// Capability probe for clients. The POST handler below implements hold creation;
+// this endpoint does not expose buyer details or create a reservation.
+export const GET = async (
+  _req: MedusaRequest,
+  res: MedusaResponse<{ available: boolean }>,
+): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).json({ available: true });
+};
+
 function normalizeIndianPhone(input: string): string | null {
   const cleaned = String(input)
     .trim()
