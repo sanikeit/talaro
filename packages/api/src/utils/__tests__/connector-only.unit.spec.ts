@@ -9,7 +9,7 @@ import { rejectStoreCommerce } from "../connector-only";
 const medusaRequire = createRequire(require.resolve("@medusajs/medusa/package.json"));
 const express = medusaRequire("express");
 const blocked = [
-  "/store/carts", "/store/carts/", "/store/carts/cart_old/complete",
+  "/store/carts", "/store/carts/", "/store/carts/cart_old", "/store/carts/cart_old/complete",
   "/store/carts/cart_old/line-items", "/store/carts/cart_old/customer",
   "/store/carts/cart_old/shipping-methods", "/store/checkout",
   "/store/payment-collections", "/store/payment-collections/pay_old/payment-sessions",
@@ -35,7 +35,8 @@ const blocked = [
 
 ];
 const preserved = [
-  "/store/products", "/store/offers", "/store/sellers/shop",
+  "/store/products", "/store/offers", "/store/sellers", "/store/sellers/shop",
+  "/store/collections", "/store/product-categories",
   "/store/regions", "/store/customers/me", "/store/customers/me/addresses",
   "/public/products", "/public/sellers", "/public/seller-requests",
   "/public/holds", "/public/holds/pass/cancel", "/public/holds/action/token",

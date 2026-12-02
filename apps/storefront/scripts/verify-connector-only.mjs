@@ -9,13 +9,14 @@ for (const removed of [
   'app/[locale]/(main)/cart', 'app/[locale]/(checkout)',
   'app/[locale]/(main)/order', 'app/[locale]/(main)/user/orders',
   'app/[locale]/(main)/user/returns', 'app/[locale]/(main)/user/messages', 'components/providers/Cart',
-  'lib/data/cart.ts', 'lib/data/orders.ts', 'lib/data/payment.ts',
+  'components/providers/TalkJs', 'lib/data/cart.ts', 'lib/data/orders.ts', 'lib/data/payment.ts',
   'lib/data/fulfillment.ts',
 ]) assert.equal(existsSync(path.join(src, removed)), false, `Transaction surface restored: ${removed}`);
 for (const kept of [
   'app/search/page.tsx', 'app/sellers/page.tsx', 'app/s/[handle]/page.tsx',
   'app/h/[token]/page.tsx', 'app/become-a-seller/page.tsx',
   'components/hold/hold-modal.tsx', 'components/hold/hold-pass-content.tsx',
+  'lib/whatsapp.ts',
 ]) assert.ok(existsSync(path.join(src, kept)), `Discovery/contact/hold surface removed: ${kept}`);
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
