@@ -1,5 +1,4 @@
 import { StarIcon } from "@/icons"
-import tailwindConfig from "../../../../tailwind.config"
 
 export const StarRating = ({
   rate,
@@ -18,9 +17,9 @@ export const StarRating = ({
         const starColor =
           i < Math.floor(rate)
             ? disabled
-              ? tailwindConfig.theme.extend.colors.disabled
-              : tailwindConfig.theme.extend.colors.primary
-            : tailwindConfig.theme.extend.colors.action.on.primary
+              ? "var(--content-disabled)"
+              : "var(--ink)"
+            : "var(--content-action-on-primary)"
         return <StarIcon size={starSize} key={i} color={starColor} />
       })}
     </div>

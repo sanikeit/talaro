@@ -15,19 +15,19 @@ interface AlertProps {
 
 const variantStyles: Record<AlertVariant, { container: string; text: string; icon: string }> = {
   base: {
-    container: 'bg-component-primary border border-primary',
-    text: 'text-primary',
-    icon: '#090909'
+    container: 'bg-component-primary border border-border',
+    text: 'text-ink',
+    icon: 'currentColor'
   },
   'base-inverse': {
     container: 'bg-tertiary border border-secondary',
     text: 'text-tertiary',
-    icon: '#fff'
+    icon: 'currentColor'
   },
   brand: {
     container: 'bg-action-secondary',
     text: 'text-action-on-secondary',
-    icon: '#090909'
+    icon: 'currentColor'
   }
 };
 
@@ -47,7 +47,7 @@ export const Alert = ({ variant = 'base', icon, title, className, "data-testid":
       data-testid={dataTestId ?? 'alert'}
     >
       {icon && (
-        <div className="flex-shrink-0">
+        <div className={cn("flex-shrink-0", styles.text)}>
           {typeof icon === 'boolean' || icon === undefined ? (
             <AlertIcon
               color={styles.icon}

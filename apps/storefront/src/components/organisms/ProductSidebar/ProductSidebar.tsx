@@ -23,7 +23,7 @@ export const ProductSidebar = () => {
     >
       <div
         className={cn(
-          'pointer-events-none left-0 top-0 h-full w-full bg-primary blur-sm transition-opacity duration-100 md:relative',
+          'pointer-events-none left-0 top-0 h-full w-full bg-surface blur-sm transition-opacity duration-100 md:relative',
           filterModal ? 'opacity-1 z-20' : '-z-10 opacity-0 md:z-10 md:opacity-100'
         )}
       >
@@ -58,7 +58,7 @@ export const ProductSidebar = () => {
           <ConditionFilter />
         </div>
         <div
-          className="absolute bottom-0 left-0 flex w-full items-center gap-2 border-y bg-primary px-4 py-4 md:hidden"
+          className="absolute bottom-0 left-0 flex w-full items-center gap-2 border-y bg-surface px-4 py-4 md:hidden"
           data-testid="sidebar-actions"
         >
           <Button

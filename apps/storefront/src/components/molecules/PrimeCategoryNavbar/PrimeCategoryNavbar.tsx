@@ -13,7 +13,7 @@ const PrimeCategoryNavbarView = ({ category }: { category?: string }) => {
           href={`/${key}`}
           className={cn(
             "uppercase label-lg px-2 pb-1",
-            key === category && "border-b border-primary"
+            key === category && "border-b border-ink"
           )}
         >
           {primeCategories[key as keyof typeof primeCategories]}

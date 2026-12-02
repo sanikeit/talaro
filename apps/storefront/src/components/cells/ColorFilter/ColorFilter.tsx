@@ -84,7 +84,7 @@ export const ColorFilter = () => {
             />
             <div
               className={cn(
-                'w-5 h-5 border border-primary rounded-xs',
+                'w-5 h-5 border border-secondary rounded-xs',
                 color,
                 Boolean(!amount) && 'opacity-30'
               )}

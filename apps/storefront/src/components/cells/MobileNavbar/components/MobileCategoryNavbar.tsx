@@ -70,7 +70,7 @@ const MobileCategoryNavbarView = ({
         <LocalizedClientLink
           href="/categories"
           onClick={handleClose}
-          className="label-md uppercase px-4 py-3 text-primary hover:bg-secondary/10 transition-colors"
+          className="label-md uppercase px-4 py-3 text-ink hover:bg-secondary/10 transition-colors"
         >
           All Products
         </LocalizedClientLink>
@@ -87,8 +87,8 @@ const MobileCategoryNavbarView = ({
                   href={categoryUrl}
                   onClick={handleClose}
                   className={cn(
-                    "label-md uppercase px-4 py-3 text-primary hover:bg-secondary/10 transition-colors flex-1",
-                    isActive && "border-l-2 border-primary bg-secondary/5"
+                    "label-md uppercase px-4 py-3 text-ink hover:bg-secondary/10 transition-colors flex-1",
+                    isActive && "border-l-2 border-ink bg-secondary/5"
                   )}
                 >
                   {name}

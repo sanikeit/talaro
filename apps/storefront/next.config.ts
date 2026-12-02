@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     }
   },
   images: {
+    unoptimized: true,
     // The local Medusa backend serves uploads from localhost, which Next 16 blocks by default.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
     dangerouslyAllowSVG: true,

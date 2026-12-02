@@ -16,13 +16,13 @@ export const ChildCategories = ({ categories, onLinkClick, title }: Props) => {
 
   return (
     <div className="flex flex-col gap-y-2">
-      {title && (<h3 className="heading-sm uppercase text-primary">{title}</h3>)}
+      {title && (<h3 className="heading-sm uppercase text-ink">{title}</h3>)}
       {categories.map((category) => (
         <LocalizedClientLink
           key={category.id}
           href={`/categories/${category.handle}`}
           onClick={onLinkClick}
-          className="label-md text-primary hover:text-primary transition-colors py-1"
+          className="label-md text-ink hover:text-ink transition-colors py-1"
         >
           {category.name}
         </LocalizedClientLink>

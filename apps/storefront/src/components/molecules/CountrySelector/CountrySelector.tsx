@@ -9,12 +9,12 @@ import {
 } from "@headlessui/react"
 import { Fragment, useMemo } from "react"
 import ReactCountryFlag from "react-country-flag"
+import { ChevronDown } from "lucide-react"
 
 import { useRouter } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 
 import { useLocale } from "@/components/providers/Locale/LocaleProvider"
-import { Label } from "@medusajs/ui"
 import { toast } from "@/lib/helpers/toast"
 
 type CountryOption = {
@@ -41,10 +41,15 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
         }))
       })
       .flat()
-      .sort((a, b) => (a?.label ?? "").localeCompare(b?.label ?? ""))
+      .filter((o): o is CountryOption => Boolean(o?.country))
+      .sort((a, b) => a.label.localeCompare(b.label))
   }, [regions])
 
-  const current = options?.find((o) => o?.country === countryCode)
+  const current = options?.find((o) => o.country === countryCode) || {
+    country: countryCode || "in",
+    region: "default",
+    label: "India",
+  }
 
   const handleChange = async (option: CountryOption) => {
     try {
@@ -59,72 +64,67 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
     }
   }
 
+  if (!options || options.length <= 1) {
+    return (
+      <span
+        className="hidden sm:inline-flex items-center gap-1.5 rounded-utility border border-border bg-component-primary px-2.5 py-2 text-xs font-medium text-ink"
+        title={`Region: ${current.country.toUpperCase()}`}
+      >
+        {/* @ts-ignore */}
+        <ReactCountryFlag
+          alt={`${current.country.toUpperCase()} flag`}
+          svg
+          style={{ width: "15px", height: "15px" }}
+          countryCode={current.country}
+        />
+        <span>{current.country.toUpperCase()}</span>
+      </span>
+    )
+  }
+
   return (
-    <div className="md:flex gap-2 items-center justify-end relative">
-      <Label className="label-md hidden md:block">Browsing in</Label>
-      <div>
-        <Listbox
-          onChange={handleChange}
-          defaultValue={
-            countryCode
-              ? options?.find((o) => o?.country === countryCode)
-              : undefined
-          }
+    <div className="relative">
+      <Listbox onChange={handleChange} defaultValue={current}>
+        <ListboxButton
+          aria-label="Select region"
+          className="inline-flex h-10 items-center gap-1.5 rounded-utility border border-border bg-component-primary px-2.5 text-xs font-medium text-ink hover:bg-component-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors"
         >
-          <ListboxButton className="relative w-16 flex justify-between items-center h-10 bg-component-secondary text-left  cursor-default focus:outline-none border rounded-lg focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-gray-300 focus-visible:ring-offset-2 focus-visible:border-gray-300 text-base-regular">
-            <div className="txt-compact-small flex items-start mx-auto">
-              {current && (
-                <span className="txt-compact-small flex items-center gap-x-2">
-                  {/* @ts-ignore */}
-                  <ReactCountryFlag
-                    alt={`${current.country?.toUpperCase()} flag`}
-                    svg
-                    style={{
-                      width: "16px",
-                      height: "16px",
-                    }}
-                    countryCode={current.country ?? ""}
-                  />
-                  {current.country?.toUpperCase()}
-                </span>
-              )}
-            </div>
-          </ListboxButton>
-          <div className="flex relative w-16">
-            <Transition
-              as={Fragment}
-              leave="transition ease-in duration-150"
-              leaveFrom="opacity-100"
-              leaveTo="opacity-0"
-            >
-              <ListboxOptions className="no-scrollbar absolute z-20 overflow-auto text-small-regular text-gray-900 bg-white border rounded-lg border-top-0 max-h-60 focus:outline-none sm:text-sm">
-                {options?.map((o, index) => {
-                  return (
-                    <ListboxOption
-                      key={index}
-                      value={o}
-                      className="cursor-pointer select-none relative w-16 hover:bg-gray-50 py-2 border-b"
-                    >
-                      <span className="flex items-center gap-x-2 pl-2">
-                        {/* @ts-ignore */}
-                        <ReactCountryFlag
-                          svg
-                          style={{
-                            width: "16px",
-                            height: "16px",
-                          }}
-                          countryCode={o?.country ?? ""}
-                        />{" "}
-                        {o?.country?.toUpperCase()}
-                      </span>
-                    </ListboxOption>
-                  )
-                })}
-              </ListboxOptions>
-            </Transition>
-          </div>
-        </Listbox>
-      </div>
+          {/* @ts-ignore */}
+          <ReactCountryFlag
+            alt={`${current.country.toUpperCase()} flag`}
+            svg
+            style={{ width: "15px", height: "15px" }}
+            countryCode={current.country}
+          />
+          <span>{current.country.toUpperCase()}</span>
+          <ChevronDown size={13} aria-hidden="true" className="text-ink-secondary" />
+        </ListboxButton>
+
+        <Transition
+          as={Fragment}
+          leave="transition ease-in duration-100"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <ListboxOptions className="no-scrollbar absolute right-0 mt-1.5 z-40 min-w-[7rem] overflow-auto rounded-card border border-border bg-surface py-1 text-xs text-ink shadow-card-hover max-h-60 focus:outline-none">
+            {options.map((o) => (
+              <ListboxOption
+                key={`${o.region}-${o.country}`}
+                value={o}
+                className="cursor-pointer select-none px-3 py-2 flex items-center gap-2 hover:bg-component-primary data-[focus]:bg-component-primary"
+              >
+                {/* @ts-ignore */}
+                <ReactCountryFlag
+                  svg
+                  style={{ width: "15px", height: "15px" }}
+                  countryCode={o.country}
+                />
+                <span className="font-medium">{o.country.toUpperCase()}</span>
+              </ListboxOption>
+            ))}
+          </ListboxOptions>
+        </Transition>
+      </Listbox>
     </div>
   )
 }

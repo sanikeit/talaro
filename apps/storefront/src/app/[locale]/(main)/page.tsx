@@ -1,98 +1,190 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ArrowRight, Clock, MessageCircle, ShieldCheck, Store } from "lucide-react";
+import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink";
 import { HomeSearchBar } from "@/components/home/home-search-bar";
+import {
+  FeaturedLocalShops,
+  FeaturedShopsSkeleton,
+} from "@/components/home/featured-local-shops";
+import { ResilientImage } from "@/components/common/ResilientImage";
 
 export const metadata: Metadata = {
   title: "Verified local suppliers near you",
-  description: "Discover verified local shops and suppliers across every category. Contact directly on WhatsApp.",
+  description:
+    "Discover verified local shops and suppliers across every category. Place 24-hour courtesy holds or connect directly on WhatsApp.",
 };
+
+const WORKFLOW_STEPS = [
+  {
+    step: "01",
+    title: "Search real shelf stock",
+    description:
+      "Filter verified shops by product name, city, or pincode. Every listing shows transparent INR pricing directly from the merchant.",
+  },
+  {
+    step: "02",
+    title: "Lock a 24-hour courtesy hold",
+    description:
+      "Reserve an item before stepping out with just your name and phone number—no online checkout, no advance card fees.",
+  },
+  {
+    step: "03",
+    title: "Chat on WhatsApp & pick up",
+    description:
+      "Confirm size, color, or pickup timing straight with the shopkeeper on WhatsApp and pay right at the counter.",
+  },
+];
 
 export default function Home() {
   const platform = process.env.NEXT_PUBLIC_PLATFORM_NAME || "Talaro";
 
   return (
-    <main className="talaro-page w-full">
-      {/* Hero Section */}
-      <section className="talaro-hero py-20 px-4 sm:px-6 lg:px-8">
-        <div className="container mx-auto max-w-5xl text-center">
-          <div className="talaro-eyebrow mb-6">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-            Verified sellers
-          </div>
+    <main className="talaro-page flex-1 pb-20">
+      {/* Asymmetric Editorial Hero */}
+      <section className="talaro-hero py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="talaro-eyebrow">
+                <Store size={14} aria-hidden="true" />
+                <span>Local Commerce · Direct WhatsApp · 24h Hold</span>
+              </div>
 
-          <h1 className="display-md text-primary mb-6">
-            Find verified local suppliers near you
-          </h1>
+              <h1 className="display-md text-ink">
+                Find what&apos;s in stock{" "}
+                <span className="font-editorial italic font-normal text-accent">
+                  down the street.
+                </span>
+              </h1>
 
-          <p className="heading-sm text-secondary max-w-2xl mx-auto mb-10">
-            Find verified suppliers and contact them directly on {platform}.
-          </p>
+              <p className="text-base sm:text-lg text-ink-secondary max-w-xl leading-relaxed">
+                {platform} connects you straight to verified local shops and wholesalers.
+                Check real stock in INR, place a 24-hour courtesy hold, and deal directly on WhatsApp.
+              </p>
 
-          {/* Search Bar */}
-          <div className="flex justify-center mb-8">
-            <HomeSearchBar />
-          </div>
+              <HomeSearchBar />
+            </div>
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/sellers"
-              className="talaro-primary-action"
-            >
-              <span>Browse all sellers</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </Link>
+            {/* Editorial Visual Bento */}
+            <div className="lg:col-span-5">
+              <div className="talaro-card p-3 sm:p-4 relative">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-card bg-component-primary">
+                  <ResilientImage
+                    src="/images/hero/Image.jpg"
+                    alt="Curated footwear and retail inventory from local shops"
+                    priority
+                    className="h-full w-full object-cover"
+                    fallback={
+                      <div className="h-full w-full bg-gradient-to-br from-[#e7dfd3] to-[#d6cbb9] dark:from-[#26221c] dark:to-[#191815]" />
+                    }
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
+                  />
 
-            <Link
-              href="/become-a-seller"
-              className="talaro-secondary-action"
-            >
-              Become a seller
-            </Link>
+                  <div className="absolute inset-x-4 bottom-4 flex flex-col gap-2 text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-pill bg-black/55 backdrop-blur-md px-3 py-1 text-xs font-medium border border-white/15">
+                        <Clock size={12} aria-hidden="true" />
+                        <span>24h Courtesy Hold Pass</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-[#15803d]/90 px-2.5 py-1 text-[11px] font-semibold">
+                        <ShieldCheck size={12} aria-hidden="true" />
+                        <span>Pay In-Store</span>
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-white/95">
+                      Reserve from verified counters near you—zero online payment risk.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <LocalizedClientLink
+                    href="/sellers"
+                    className="rounded-utility border border-border bg-component-primary px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-ink hover:bg-component-primary-hover transition-colors"
+                  >
+                    <span>Browse Sellers</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </LocalizedClientLink>
+                  <LocalizedClientLink
+                    href="/become-a-seller"
+                    className="rounded-utility border border-border bg-component-primary px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-ink hover:bg-component-primary-hover transition-colors"
+                  >
+                    <span>List Your Shop</span>
+                    <MessageCircle size={14} aria-hidden="true" className="text-[var(--whatsapp)]" />
+                  </LocalizedClientLink>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Feature Highlights */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 container mx-auto max-w-5xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="talaro-card">
-            <div className="talaro-icon-box mb-4">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
+      {/* Live Featured Shops & Inventory */}
+      <div className="py-14 sm:py-16">
+        <Suspense fallback={<FeaturedShopsSkeleton />}>
+          <FeaturedLocalShops />
+        </Suspense>
+      </div>
+
+      {/* 3-Step Editorial Blueprint */}
+      <section aria-labelledby="how-talaro-works" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="talaro-card p-6 sm:p-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-6 mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text mb-1.5">
+                How It Works
+              </p>
+              <h2 id="how-talaro-works" className="heading-lg text-ink">
+                Built for local trust, not warehouse middlemen.
+              </h2>
             </div>
-            <h3 className="heading-sm text-primary mb-2">Verified sellers</h3>
-            <p className="text-md text-secondary">
-              Every seller is reviewed before being listed.
-            </p>
+            <span className="text-xs font-medium text-ink-secondary">
+              INR pricing · Direct merchant contact
+            </span>
           </div>
 
-          <div className="talaro-card">
-            <div className="talaro-icon-box mb-4">
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-              </svg>
-            </div>
-            <h3 className="heading-sm text-primary mb-2">Direct contact</h3>
-            <p className="text-md text-secondary">
-              Message a seller directly on WhatsApp.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {WORKFLOW_STEPS.map((item) => (
+              <div key={item.step} className="space-y-2.5">
+                <span className="font-editorial text-4xl leading-none text-accent block">
+                  {item.step}
+                </span>
+                <h3 className="heading-sm text-ink">{item.title}</h3>
+                <p className="text-md text-ink-secondary leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Merchant Onboarding Invitation */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="rounded-card border border-border bg-action text-action-on-primary p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-card">
+          <div className="space-y-3 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-pill border border-current/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider opacity-90">
+              For Shopkeepers &amp; Suppliers
+            </span>
+            <h2 className="heading-lg">
+              Own a local store? Put your live counter online in minutes.
+            </h2>
+            <p className="text-md opacity-80 leading-relaxed">
+              Publish your inventory in INR, accept 24-hour walk-in hold requests, and receive buyer inquiries straight on your shop WhatsApp—with zero platform commissions.
             </p>
           </div>
-
-          <div className="talaro-card">
-            <div className="talaro-icon-box mb-4">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-            </div>
-            <h3 className="heading-sm text-primary mb-2">Search nearby</h3>
-            <p className="text-md text-secondary">
-              Filter sellers by city or pincode.
-            </p>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <LocalizedClientLink
+              href="/become-a-seller"
+              className="talaro-accent-action px-6 py-3"
+            >
+              <span>Apply as a Verified Seller</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </LocalizedClientLink>
           </div>
         </div>
       </section>

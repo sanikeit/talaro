@@ -1,11 +1,10 @@
 "use client"
 
-import { Input } from '@/components/atoms/Input/Input';
-import { SearchIcon } from "@/icons"
-import { useSearchParams } from "next/navigation"
 import { Suspense, useState } from "react"
-import { redirect } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Search } from "lucide-react"
 import clsx from "clsx"
+import { useLocale } from "@/components/providers/Locale/LocaleProvider"
 
 interface Props {
   className?: string
@@ -19,37 +18,56 @@ export const NavbarSearch = ({ className }: Props) => (
 
 const NavbarSearchWithQuery = ({ className }: Props) => {
   const searchParams = useSearchParams()
-  return <NavbarSearchForm className={className} initialQuery={searchParams.get("query") || ""} />
+  const initial = searchParams.get("q") || searchParams.get("query") || ""
+  return <NavbarSearchForm className={className} initialQuery={initial} />
 }
 
-const NavbarSearchForm = ({ className, initialQuery }: Props & { initialQuery: string }) => {
+const NavbarSearchForm = ({
+  className,
+  initialQuery,
+}: Props & { initialQuery: string }) => {
+  const router = useRouter()
+  const locale = useLocale()
   const [search, setSearch] = useState(initialQuery)
 
-  const handleSearch = () => {
-    if (search) {
-      redirect(`/categories?query=${search}`)
-    } else {
-      redirect(`/categories`)
-    }
-  }
-
-  const submitHandler = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    handleSearch()
+    const trimmed = search.trim()
+    const target = trimmed
+      ? `/${locale}/search?q=${encodeURIComponent(trimmed)}`
+      : `/${locale}/search`
+    router.push(target)
   }
 
   return (
-    <form className={clsx("w-full", className)} method="POST" onSubmit={submitHandler}>
-      <Input
-        icon={<SearchIcon />}
-        onIconClick={handleSearch}
-        iconAriaLabel="Search"
-        placeholder="Search product"
-        value={search}
-        changeValue={setSearch}
-        type="search"
-      />
-      <input type="submit" className="hidden" />
-    </form>
+    <search className={clsx("w-full", className)}>
+      <form
+        action={`/${locale}/search`}
+        method="GET"
+        onSubmit={handleSubmit}
+        className="relative flex items-center"
+      >
+        <label htmlFor="header-stock-search" className="sr-only">
+          Search local stock
+        </label>
+        <Search
+          size={16}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3.5 text-ink-secondary"
+        />
+        <input
+          id="header-stock-search"
+          type="search"
+          name="q"
+          placeholder="Search products, brands, shops..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          enterKeyHint="search"
+          autoCorrect="off"
+          spellCheck={false}
+          className="h-10 w-full rounded-pill border border-border bg-component-primary pl-9 pr-4 text-[1rem] sm:text-[0.8125rem] text-ink placeholder:text-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring transition-colors"
+        />
+      </form>
+    </search>
   )
 }

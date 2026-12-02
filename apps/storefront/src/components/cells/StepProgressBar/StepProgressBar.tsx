@@ -15,7 +15,7 @@ export const StepProgressBar = ({
         <div key={step} className="relative">
           <p
             className={cn(
-              "text-center label-md text-primary",
+              "text-center label-md text-ink",
               index <= currentStep ? "!font-bold" : "!font-normal"
             )}
           >
@@ -25,21 +25,21 @@ export const StepProgressBar = ({
             <div
               className={cn(
                 "absolute left-0 w-1/2 border-y",
-                index <= currentStep ? "border-primary" : ""
+                index <= currentStep ? "border-ink" : ""
               )}
             />
             <div
               className={cn(
                 "absolute left-1/2 w-1/2 border-y",
-                index + 1 <= currentStep ? "border-primary" : "",
-                currentStep === steps.length - 1 ? "border-primary" : ""
+                index + 1 <= currentStep ? "border-ink" : "",
+                currentStep === steps.length - 1 ? "border-ink" : ""
               )}
             />
             <div
               className={cn(
-                "w-2 h-2 border-2 rounded-full mx-auto z-10 bg-tertiary",
+                "w-2 h-2 border-2 rounded-pill mx-auto z-10 bg-tertiary",
                 index <= currentStep
-                  ? "bg-tertiary border-primary"
+                  ? "bg-tertiary border-ink"
                   : "bg-secondary"
               )}
             />

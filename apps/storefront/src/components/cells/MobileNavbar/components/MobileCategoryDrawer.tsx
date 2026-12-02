@@ -43,7 +43,7 @@ export const MobileCategoryDrawer = ({
     <>
       <div
         className={cn(
-          "fixed inset-0 bg-primary/80 z-50 transition-opacity duration-300",
+          "fixed inset-0 bg-surface/80 z-50 transition-opacity duration-300",
           isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
         onClick={onClose}
@@ -51,7 +51,7 @@ export const MobileCategoryDrawer = ({
 
       <div
         className={cn(
-          "fixed inset-0 z-50 bg-primary transition-transform duration-300 ease-in-out",
+          "fixed inset-0 z-50 bg-surface transition-transform duration-300 ease-in-out",
           isOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
@@ -63,7 +63,7 @@ export const MobileCategoryDrawer = ({
               aria-label="Close drawer"
               variant="icon"
             />
-            <h3 className="heading-md uppercase text-primary">
+            <h3 className="heading-md uppercase text-ink">
               {category.name}
             </h3>
             <IconButton
@@ -81,7 +81,7 @@ export const MobileCategoryDrawer = ({
                   key={category.id}
                   href={`/categories/${category.handle}`}
                   onClick={handleLinkClick}
-                  className="heading-sm uppercase px-4 py-3 text-primary hover:bg-secondary/10 transition-colors"
+                  className="heading-sm uppercase px-4 py-3 text-ink hover:bg-secondary/10 transition-colors"
                 >
                   {category.name}
                 </LocalizedClientLink>
@@ -90,7 +90,7 @@ export const MobileCategoryDrawer = ({
                   key={child.id}
                   href={`/categories/${child.handle}`}
                   onClick={handleLinkClick}
-                  className="label-md uppercase px-4 py-3 text-primary hover:bg-secondary/10 transition-colors"
+                  className="label-md uppercase px-4 py-3 text-ink hover:bg-secondary/10 transition-colors"
                 >
                   {child.name}
                 </LocalizedClientLink>

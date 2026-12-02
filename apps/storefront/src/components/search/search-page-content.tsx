@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Search, Store, X } from "lucide-react";
+import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink";
 import { SearchBar } from "./search-bar";
 import { SearchResultCard, SearchProduct } from "./search-result-card";
 
@@ -12,6 +13,8 @@ interface SearchPageContentProps {
   }>;
 }
 
+const SUGGESTED_QUERIES = ["Sneakers", "Running Shoes", "Boots", "Outdoor"];
+
 export async function SearchPageContent({
   searchParams,
 }: SearchPageContentProps) {
@@ -22,46 +25,59 @@ export async function SearchPageContent({
   const limit = resolvedParams?.limit ? parseInt(resolvedParams.limit, 10) : 20;
   const offset = resolvedParams?.offset ? parseInt(resolvedParams.offset, 10) : 0;
 
-  // TASK 6: If q is empty or missing -> render browse view without fetching
   if (!q) {
     return (
-      <div className="talaro-page min-h-screen"><div className="container mx-auto px-4 py-8 max-w-7xl">
-        <SearchBar initialQuery="" initialCity={city} initialPincode={pincode} />
-
-        <div className="text-center py-20 px-4 bg-component-secondary border border-dashed border-primary rounded-md my-8">
-          <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg
-              className="w-8 h-8"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
+      <main className="talaro-page flex-1 pb-16">
+        <div className="border-b border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text mb-2">
+              Inventory Search
+            </p>
+            <h1 className="heading-xl text-ink mb-2">
+              Search live stock across local shops
+            </h1>
+            <p className="text-md text-ink-secondary max-w-2xl">
+              Look up specific products, check transparent INR prices, and reserve for 24 hours with zero prepayment.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-2">
-            Search across all verified sellers
-          </h1>
-          <p className="text-base text-secondary mb-8 max-w-md mx-auto">
-            Type a product name to search.
-          </p>
-          <Link
-            href="/sellers"
-            className="talaro-primary-action px-6 py-3 text-sm"
-          >
-            Browse all sellers
-          </Link>
         </div>
-      </div></div>
+
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8">
+          <SearchBar initialQuery="" initialCity={city} initialPincode={pincode} />
+
+          <div className="talaro-card p-10 text-center my-6">
+            <div className="talaro-icon-box mx-auto mb-4">
+              <Search size={22} aria-hidden="true" />
+            </div>
+            <h2 className="heading-md text-ink mb-2">
+              Start typing a product or brand name
+            </h2>
+            <p className="text-md text-ink-secondary mb-6 max-w-md mx-auto">
+              Search by item name or SKU, narrow down by your city, or jump straight to active storefronts.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+              {SUGGESTED_QUERIES.map((term) => (
+                <LocalizedClientLink
+                  key={term}
+                  href={`/search?q=${encodeURIComponent(term)}`}
+                  className="rounded-pill border border-border bg-component-primary px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-component-primary-hover transition-colors"
+                >
+                  {term}
+                </LocalizedClientLink>
+              ))}
+            </div>
+
+            <LocalizedClientLink href="/sellers" className="talaro-primary-action">
+              <Store size={16} aria-hidden="true" />
+              <span>Browse all storefronts</span>
+            </LocalizedClientLink>
+          </div>
+        </div>
+      </main>
     );
   }
 
-  // Fetch products from public API
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:9000";
   const url = new URL(`${apiUrl}/public/products`);
   url.searchParams.set("q", q);
@@ -89,7 +105,6 @@ export async function SearchPageContent({
     fetchError = err.message || "Network error loading search results";
   }
 
-  // Build filter pills URL targets
   const removeCityUrl = `/search?q=${encodeURIComponent(q)}${
     pincode ? `&pincode=${encodeURIComponent(pincode)}` : ""
   }`;
@@ -99,99 +114,96 @@ export async function SearchPageContent({
   const clearAllUrl = `/search?q=${encodeURIComponent(q)}`;
 
   return (
-    <div className="talaro-page min-h-screen"><div className="container mx-auto px-4 py-8 max-w-7xl">
-      {/* Search Bar */}
-      <SearchBar initialQuery={q} initialCity={city} initialPincode={pincode} />
-
-      {/* Active Filter Pills */}
-      {(city || pincode) && (
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-          <span className="text-xs font-medium text-secondary mr-1">Active filters:</span>
-          {city && (
-            <Link
-              href={removeCityUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-component-primary border border-primary text-primary text-xs font-medium rounded-full hover:bg-component-hover transition-colors"
-              title="Remove city filter"
-            >
-              <span>City: {city}</span>
-              <span className="font-bold text-sm leading-none">&times;</span>
-            </Link>
-          )}
-          {pincode && (
-            <Link
-              href={removePincodeUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-component-primary border border-primary text-primary text-xs font-medium rounded-full hover:bg-component-hover transition-colors"
-              title="Remove pincode filter"
-            >
-              <span>Pincode: {pincode}</span>
-              <span className="font-bold text-sm leading-none">&times;</span>
-            </Link>
-          )}
-          <Link
-            href={clearAllUrl}
-            className="text-xs font-medium text-secondary hover:text-primary underline ml-2 transition-colors"
-          >
-            Clear all filters
-          </Link>
-        </div>
-      )}
-
-      {/* Error state */}
-      {fetchError && (
-        <div className="p-4 mb-6 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-          {fetchError}
-        </div>
-      )}
-
-      {/* Results Count & Grid or Empty State */}
-      {!fetchError && products.length === 0 ? (
-        <div className="text-center py-16 px-4 bg-component-secondary border border-dashed border-primary rounded-md my-8">
-          <div className="w-16 h-16 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg
-              className="w-8 h-8"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </div>
-          <h3 className="text-lg font-semibold text-primary mb-1">
-            No results for &apos;{q}&apos;{city ? ` in ${city}` : ""}.
-          </h3>
-          <p className="text-sm text-secondary max-w-md mx-auto mb-6">
-            Try a broader term or a different city.
+    <main className="talaro-page flex-1 pb-16">
+      <div className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text mb-1.5">
+            Search Results
           </p>
-          <Link
-            href="/sellers"
-            className="talaro-primary-action px-5 py-2.5 text-sm"
-          >
-            Browse all sellers
-          </Link>
+          <h1 className="heading-lg text-ink">
+            Results for &ldquo;{q}&rdquo;{city ? ` in ${city}` : ""}
+          </h1>
         </div>
-      ) : (
-        <>
-          <div className="mb-6">
-            <p className="text-sm font-medium text-secondary">
-              {totalCount} {totalCount === 1 ? "result" : "results"} from verified sellers
-            </p>
-          </div>
+      </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products.map((product) => (
-              <SearchResultCard
-                key={`${product.id}-${product.seller.id}`}
-                product={product}
-              />
-            ))}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8">
+        <SearchBar initialQuery={q} initialCity={city} initialPincode={pincode} />
+
+        {(city || pincode) && (
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <span className="text-xs font-medium text-ink-secondary mr-1">Active filters:</span>
+            {city && (
+              <LocalizedClientLink
+                href={removeCityUrl}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill border border-border bg-surface text-ink text-xs font-medium hover:bg-component-primary transition-colors"
+                title="Remove city filter"
+              >
+                <span>City: {city}</span>
+                <X size={13} aria-hidden="true" />
+              </LocalizedClientLink>
+            )}
+            {pincode && (
+              <LocalizedClientLink
+                href={removePincodeUrl}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill border border-border bg-surface text-ink text-xs font-medium hover:bg-component-primary transition-colors"
+                title="Remove pincode filter"
+              >
+                <span>Pincode: {pincode}</span>
+                <X size={13} aria-hidden="true" />
+              </LocalizedClientLink>
+            )}
+            <LocalizedClientLink
+              href={clearAllUrl}
+              className="text-xs font-medium text-ink-secondary hover:text-ink underline ml-2 transition-colors"
+            >
+              Clear all filters
+            </LocalizedClientLink>
           </div>
-        </>
-      )}
-    </div></div>
+        )}
+
+        {fetchError && (
+          <div
+            role="alert"
+            className="p-4 mb-6 rounded-card bg-negative-secondary border border-negative-secondary text-negative-on-secondary text-sm font-medium"
+          >
+            {fetchError}
+          </div>
+        )}
+
+        {!fetchError && products.length === 0 ? (
+          <div className="talaro-card text-center py-16 px-6 my-6">
+            <div className="talaro-icon-box mx-auto mb-4">
+              <Search size={22} aria-hidden="true" />
+            </div>
+            <h2 className="heading-md text-ink mb-2">
+              No stock matched &ldquo;{q}&rdquo;{city ? ` in ${city}` : ""}
+            </h2>
+            <p className="text-md text-ink-secondary max-w-md mx-auto mb-6">
+              Try a broader keyword, remove city restrictions, or browse storefronts directly to message merchants on WhatsApp.
+            </p>
+            <LocalizedClientLink href="/sellers" className="talaro-primary-action">
+              Browse all storefronts
+            </LocalizedClientLink>
+          </div>
+        ) : (
+          <>
+            <div className="mb-6" aria-live="polite">
+              <p className="text-sm font-medium text-ink-secondary tabular-nums">
+                {totalCount} {totalCount === 1 ? "listing" : "listings"} from verified local shops
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {products.map((product) => (
+                <SearchResultCard
+                  key={`${product.id}-${product.seller.id}`}
+                  product={product}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
   );
 }

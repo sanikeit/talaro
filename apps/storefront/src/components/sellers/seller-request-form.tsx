@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 
 interface FormErrors {
   [key: string]: string;
@@ -31,7 +32,6 @@ export function SellerRequestForm() {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear field-specific error on change
     if (fieldErrors[name]) {
       setFieldErrors((prev) => {
         const updated = { ...prev };
@@ -46,7 +46,6 @@ export function SellerRequestForm() {
     setGeneralError(null);
     setFieldErrors({});
 
-    // Client-side quick validation
     const errors: FormErrors = {};
     if (!formData.business_name.trim()) {
       errors.business_name = "Business name is required";
@@ -91,6 +90,8 @@ export function SellerRequestForm() {
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      const firstInvalid = Object.keys(errors)[0];
+      document.getElementById(firstInvalid)?.focus();
       return;
     }
 
@@ -107,18 +108,12 @@ export function SellerRequestForm() {
         bill_book_photo_url: formData.bill_book_photo_url.trim(),
       };
 
-      if (formData.gstin.trim()) {
-        payload.gstin = formData.gstin.trim();
-      }
-      if (formData.notes.trim()) {
-        payload.notes = formData.notes.trim();
-      }
+      if (formData.gstin.trim()) payload.gstin = formData.gstin.trim();
+      if (formData.notes.trim()) payload.notes = formData.notes.trim();
 
       const res = await fetch(`${apiUrl}/public/seller-requests`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -127,7 +122,6 @@ export function SellerRequestForm() {
       if (res.status === 201) {
         setSuccess(true);
       } else if (res.status === 400) {
-        // Handle field-specific or general error message from API
         const msg = data.message || "Invalid request details. Please check the fields.";
         if (msg.includes("phone")) {
           setFieldErrors((prev) => ({ ...prev, phone: msg }));
@@ -152,9 +146,7 @@ export function SellerRequestForm() {
             "Rate limit exceeded. Maximum 3 requests per phone number per hour. Please try again later."
         );
       } else {
-        setGeneralError(
-          data.message || "Failed to submit request. Please try again."
-        );
+        setGeneralError(data.message || "Failed to submit request. Please try again.");
       }
     } catch (err: any) {
       setGeneralError(
@@ -167,17 +159,13 @@ export function SellerRequestForm() {
 
   if (success) {
     return (
-      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 sm:p-10 text-center shadow-sm">
-        <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-          </svg>
+      <div className="talaro-card p-8 sm:p-10 text-center">
+        <div className="w-14 h-14 bg-verified-bg text-verified rounded-pill flex items-center justify-center mx-auto mb-4">
+          <CheckCircle2 size={28} aria-hidden="true" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-900 mb-2">
-          Application Submitted!
-        </h3>
-        <p className="text-base text-gray-700 max-w-lg mx-auto mb-6">
-          Thanks! We&apos;ll review your request and contact you on WhatsApp within 48 hours.
+        <h3 className="heading-md text-ink mb-2">Application Submitted</h3>
+        <p className="text-md text-ink-secondary max-w-lg mx-auto mb-6">
+          Thanks! We&apos;ll review your storefront proof and reach out on WhatsApp within 48 hours.
         </p>
         <button
           type="button"
@@ -195,7 +183,7 @@ export function SellerRequestForm() {
             });
             setSuccess(false);
           }}
-          className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-semibold rounded-xl transition-colors shadow-sm"
+          className="talaro-secondary-action"
         >
           Submit another request
         </button>
@@ -204,201 +192,292 @@ export function SellerRequestForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="seller-request-form bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 tracking-tight mb-1">
+    <form
+      onSubmit={handleSubmit}
+      aria-labelledby="seller-application-heading"
+      className="talaro-card p-6 sm:p-8"
+      noValidate
+    >
+      <div className="mb-6 pb-5 border-b border-border">
+        <h2 id="seller-application-heading" className="heading-md text-ink mb-1">
           Apply to Become a Verified Seller
         </h2>
-        <p className="text-sm text-gray-600">
-          Fill in your business details. Our verification team will review your application and reach out on WhatsApp.
+        <p className="text-sm text-ink-secondary">
+          Fill in your business details. Our verification team will review your shop proof and contact you on WhatsApp.
         </p>
       </div>
 
       {generalError && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5">
-          <svg className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+        <div
+          role="alert"
+          className="mb-6 p-4 rounded-card bg-negative-secondary border border-negative-secondary text-negative-on-secondary text-sm flex items-start gap-2.5"
+        >
+          <AlertCircle size={18} aria-hidden="true" className="shrink-0 mt-0.5" />
           <span>{generalError}</span>
         </div>
       )}
 
-      <div className="space-y-5">
-        {/* Business Name & Contact Name */}
+      <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="business_name" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Business / Shop Name <span className="text-red-500">*</span>
+            <label
+              htmlFor="business_name"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
+              Business / Shop Name <span className="text-negative">*</span>
             </label>
             <input
               type="text"
               id="business_name"
               name="business_name"
+              required
+              autoComplete="organization"
               value={formData.business_name}
               onChange={handleChange}
-              placeholder="e.g. Apex Enterprises"
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.business_name ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              placeholder="e.g. Apex Footwear"
+              aria-invalid={Boolean(fieldErrors.business_name)}
+              aria-describedby={fieldErrors.business_name ? "business_name-error" : undefined}
+              className={`talaro-input ${
+                fieldErrors.business_name ? "border-negative" : ""
+              }`}
             />
             {fieldErrors.business_name && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.business_name}</p>
+              <p id="business_name-error" className="mt-1 text-xs text-negative font-medium">
+                {fieldErrors.business_name}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="contact_name" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Contact Person Name <span className="text-red-500">*</span>
+            <label
+              htmlFor="contact_name"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
+              Contact Person Name <span className="text-negative">*</span>
             </label>
             <input
               type="text"
               id="contact_name"
               name="contact_name"
+              required
+              autoComplete="name"
               value={formData.contact_name}
               onChange={handleChange}
               placeholder="e.g. Ramesh Kumar"
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.contact_name ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              aria-invalid={Boolean(fieldErrors.contact_name)}
+              aria-describedby={fieldErrors.contact_name ? "contact_name-error" : undefined}
+              className={`talaro-input ${
+                fieldErrors.contact_name ? "border-negative" : ""
+              }`}
             />
             {fieldErrors.contact_name && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.contact_name}</p>
+              <p id="contact_name-error" className="mt-1 text-xs text-negative font-medium">
+                {fieldErrors.contact_name}
+              </p>
             )}
           </div>
         </div>
 
-        {/* Phone, City, Pincode */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="phone" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              WhatsApp Phone <span className="text-red-500">*</span>
+            <label
+              htmlFor="phone"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
+              WhatsApp Phone <span className="text-negative">*</span>
             </label>
             <input
               type="tel"
               id="phone"
               name="phone"
+              inputMode="numeric"
+              required
+              autoComplete="tel-national"
               value={formData.phone}
               onChange={handleChange}
-              placeholder="e.g. 9876543210"
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.phone ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              placeholder="9876543210"
+              aria-invalid={Boolean(fieldErrors.phone)}
+              aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
+              className={`talaro-input tabular-nums ${
+                fieldErrors.phone ? "border-negative" : ""
+              }`}
             />
             {fieldErrors.phone && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>
+              <p id="phone-error" className="mt-1 text-xs text-negative font-medium">
+                {fieldErrors.phone}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="city" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              City <span className="text-red-500">*</span>
+            <label
+              htmlFor="city"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
+              City <span className="text-negative">*</span>
             </label>
             <input
               type="text"
               id="city"
               name="city"
+              required
+              autoComplete="address-level2"
               value={formData.city}
               onChange={handleChange}
               placeholder="e.g. Sirsa"
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.city ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              aria-invalid={Boolean(fieldErrors.city)}
+              aria-describedby={fieldErrors.city ? "city-error" : undefined}
+              className={`talaro-input ${fieldErrors.city ? "border-negative" : ""}`}
             />
             {fieldErrors.city && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.city}</p>
+              <p id="city-error" className="mt-1 text-xs text-negative font-medium">
+                {fieldErrors.city}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="pincode" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Pincode <span className="text-red-500">*</span>
+            <label
+              htmlFor="pincode"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
+              Pincode <span className="text-negative">*</span>
             </label>
             <input
               type="text"
               id="pincode"
               name="pincode"
+              inputMode="numeric"
+              required
+              maxLength={6}
+              autoComplete="postal-code"
               value={formData.pincode}
               onChange={handleChange}
-              placeholder="e.g. 125055"
-              maxLength={6}
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.pincode ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              placeholder="125055"
+              aria-invalid={Boolean(fieldErrors.pincode)}
+              aria-describedby={fieldErrors.pincode ? "pincode-error" : undefined}
+              className={`talaro-input tabular-nums ${
+                fieldErrors.pincode ? "border-negative" : ""
+              }`}
             />
             {fieldErrors.pincode && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.pincode}</p>
+              <p id="pincode-error" className="mt-1 text-xs text-negative font-medium">
+                {fieldErrors.pincode}
+              </p>
             )}
           </div>
         </div>
 
-        {/* Verification Photos Links */}
-        <div className="border-t border-gray-100 pt-4 space-y-4">
+        <div className="border-t border-border pt-5 space-y-4">
           <div>
-            <label htmlFor="shop_front_photo_url" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              Shop Front Photo Link <span className="text-red-500">*</span>
+            <label
+              htmlFor="shop_front_photo_url"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1"
+            >
+              Shop Front Photo Link <span className="text-negative">*</span>
             </label>
-            <p className="text-xs text-gray-500 mb-1.5">
-              Paste a link to a photo of your shop front (Google Drive, Dropbox, or any public URL).
+            <p id="shop_front_help" className="text-xs text-ink-secondary mb-1.5">
+              Public photo link showing your shop signboard (Google Drive, Dropbox, or direct image URL).
             </p>
             <input
               type="url"
               id="shop_front_photo_url"
               name="shop_front_photo_url"
+              required
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={formData.shop_front_photo_url}
               onChange={handleChange}
               placeholder="https://drive.google.com/..."
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.shop_front_photo_url ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              aria-invalid={Boolean(fieldErrors.shop_front_photo_url)}
+              aria-describedby={
+                fieldErrors.shop_front_photo_url
+                  ? "shop_front_help shop_front_photo_url-error"
+                  : "shop_front_help"
+              }
+              className={`talaro-input ${
+                fieldErrors.shop_front_photo_url ? "border-negative" : ""
+              }`}
             />
             {fieldErrors.shop_front_photo_url && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.shop_front_photo_url}</p>
+              <p
+                id="shop_front_photo_url-error"
+                className="mt-1 text-xs text-negative font-medium"
+              >
+                {fieldErrors.shop_front_photo_url}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="bill_book_photo_url" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              Bill Book / Invoice Proof Link <span className="text-red-500">*</span>
+            <label
+              htmlFor="bill_book_photo_url"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1"
+            >
+              Bill Book / Invoice Proof Link <span className="text-negative">*</span>
             </label>
-            <p className="text-xs text-gray-500 mb-1.5">
-              Paste a link to a photo of your bill book (Google Drive, Dropbox, or any public URL).
+            <p id="bill_book_help" className="text-xs text-ink-secondary mb-1.5">
+              Public link to a clear photo of your printed bill book or trade registration.
             </p>
             <input
               type="url"
               id="bill_book_photo_url"
               name="bill_book_photo_url"
+              required
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={formData.bill_book_photo_url}
               onChange={handleChange}
               placeholder="https://drive.google.com/..."
-              className={`w-full px-3.5 py-2.5 text-sm bg-gray-50 border ${
-                fieldErrors.bill_book_photo_url ? "border-red-400 bg-red-50/50" : "border-gray-300"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all`}
+              aria-invalid={Boolean(fieldErrors.bill_book_photo_url)}
+              aria-describedby={
+                fieldErrors.bill_book_photo_url
+                  ? "bill_book_help bill_book_photo_url-error"
+                  : "bill_book_help"
+              }
+              className={`talaro-input ${
+                fieldErrors.bill_book_photo_url ? "border-negative" : ""
+              }`}
             />
             {fieldErrors.bill_book_photo_url && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.bill_book_photo_url}</p>
+              <p
+                id="bill_book_photo_url-error"
+                className="mt-1 text-xs text-negative font-medium"
+              >
+                {fieldErrors.bill_book_photo_url}
+              </p>
             )}
           </div>
         </div>
 
-        {/* GSTIN & Notes */}
-        <div className="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="border-t border-border pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="gstin" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="gstin"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
               GSTIN (optional)
             </label>
             <input
               type="text"
               id="gstin"
               name="gstin"
+              autoCorrect="off"
+              spellCheck={false}
               value={formData.gstin}
               onChange={handleChange}
               placeholder="e.g. 06AAAAA0000A1Z5"
-              className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+              className="talaro-input uppercase"
             />
           </div>
 
           <div>
-            <label htmlFor="notes" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="notes"
+              className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+            >
               Additional Notes (optional)
             </label>
             <textarea
@@ -407,29 +486,28 @@ export function SellerRequestForm() {
               rows={2}
               value={formData.notes}
               onChange={handleChange}
-              placeholder="Products you sell, key brands, etc."
-              className="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+              placeholder="Products you carry, key brands, store hours..."
+              className="talaro-input resize-y"
             />
           </div>
         </div>
 
-        {/* Submit Button */}
         <div className="pt-2">
           <button
             type="submit"
             disabled={loading}
-            className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-blue-400 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
+            className="talaro-accent-action w-full sm:w-auto px-8 py-3 disabled:opacity-50"
           >
             {loading ? (
               <>
-                <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
+                <Loader2 size={16} aria-hidden="true" className="animate-spin" />
                 <span>Submitting request...</span>
               </>
             ) : (
-              <span>Submit Seller Application</span>
+              <>
+                <Send size={15} aria-hidden="true" />
+                <span>Submit Seller Application</span>
+              </>
             )}
           </button>
         </div>

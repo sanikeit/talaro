@@ -17,10 +17,10 @@ export const Modal = ({
       data-testid={dataTestId ?? 'modal'}
     >
       <div
-        className="bg-tertiary/60 w-full h-full absolute backdrop-blur-sm"
+        className="bg-tertiary/60 w-full h-full absolute"
         onClick={onClose}
       />
-      <div className="absolute bg-primary z-20 my-20 py-5 rounded-sm max-w-[600px] w-full max-h-[80vh] overflow-y-auto shadow-lg">
+      <div className="absolute bg-surface z-20 my-20 py-5 rounded-sm max-w-[600px] w-full max-h-[80vh] overflow-y-auto shadow-card">
         <div className="uppercase flex justify-between items-center heading-md border-b px-4 pb-5">
           {heading}
           <div onClick={onClose} className="cursor-pointer">

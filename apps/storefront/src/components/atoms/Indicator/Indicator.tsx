@@ -24,8 +24,8 @@ export function Indicator({
   const wrapperRef = useRef<HTMLInputElement | null>(null);
 
   const baseClasses = {
-    light: 'rounded-md bg-tertiary/10 relative',
-    dark: 'rounded-md bg-primary/10 relative',
+    light: 'rounded-card bg-tertiary/10 relative',
+    dark: 'rounded-card bg-surface/10 relative',
   };
   const sizeClasses = {
     small: 'w-full h-1',
@@ -67,7 +67,7 @@ export function Indicator({
       <div
         className={cn(
           'h-full rounded-sm absolute transition-all duration-300',
-          variant === 'light' ? 'bg-tertiary' : 'bg-white'
+          variant === 'light' ? 'bg-ink' : 'bg-surface'
         )}
         style={{
           width: wrapperWidth / maxStep,

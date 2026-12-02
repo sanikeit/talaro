@@ -30,7 +30,7 @@ export const SellerInfoHeader = ({
       <SellerAvatar photo={photo} size={56} alt={name} />
     </div>
     <div className="flex flex-col gap-1">
-      <h3 className="heading-sm text-primary">{name}</h3>
+      <h3 className="heading-sm text-ink">{name}</h3>
       {showReviews && (
         <div className="flex items-center gap-2">
           <StarRating starSize={14} rate={rating || 0} />

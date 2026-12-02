@@ -10,7 +10,7 @@ export const SellerReview = ({ review }: { review: SingleProductReview }) => {
       <div className="items-center flex gap-3">
         <StarRating starSize={14} rate={Number(review.rating.toFixed(1))} />
         <div className="flex gap-2 items-center">
-          <p className="label-md text-primary truncate">
+          <p className="label-md text-ink truncate">
             {review.customer.first_name} {review.customer.last_name}
           </p>
           <Divider
@@ -25,7 +25,7 @@ export const SellerReview = ({ review }: { review: SingleProductReview }) => {
         </div>
       </div>
       <div className="w-5/6">
-        <p className="text-md whitespace-pre-line break-words text-primary">
+        <p className="text-md whitespace-pre-line break-words text-ink">
           {review.customer_note}
         </p>
         {review.seller_note && (
@@ -33,7 +33,7 @@ export const SellerReview = ({ review }: { review: SingleProductReview }) => {
             <Divider orientation="vertical" className="h-auto" />
             <div className="flex flex-col gap-2">
               <div className="flex gap-2 items-center">
-                <p className="label-md text-primary">
+                <p className="label-md text-ink">
                   Reply from {review.seller.name}
                 </p>
                 <Divider

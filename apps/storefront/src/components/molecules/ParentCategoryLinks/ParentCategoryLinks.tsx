@@ -34,8 +34,8 @@ const ParentCategoryLinksView = ({
             key={id}
             href={`/categories/${handle}`}
             className={cn(
-              "label-large uppercase text-primary hover:opacity-80 transition-opacity pb-2 font-semibold",
-              isActive && "border-b border-primary"
+              "label-large uppercase text-ink hover:opacity-80 transition-opacity pb-2 font-semibold",
+              isActive && "border-b border-ink"
             )}
           >
             {name}

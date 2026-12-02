@@ -9,7 +9,7 @@ export function CategoryCard({
   return (
     <LocalizedClientLink
       href={`/categories/${category.handle}`}
-      className="relative flex flex-col items-center border rounded-sm bg-component transition-all hover:rounded-full w-[233px] aspect-square"
+      className="relative flex flex-col items-center border rounded-sm bg-component transition-all hover:rounded-pill w-[233px] aspect-square"
     >
       <div className="flex relative aspect-square overflow-hidden w-[200px]">
         <Image
@@ -19,10 +19,10 @@ export function CategoryCard({
           width={200}
           height={200}
           sizes="(min-width: 1024px) 200px, 40vw"
-          className="object-contain scale-90 rounded-full"
+          className="object-contain scale-90 rounded-pill"
         />
       </div>
-      <h3 className="w-full text-center label-lg text-primary">
+      <h3 className="w-full text-center label-lg text-ink">
         {category.name}
       </h3>
     </LocalizedClientLink>

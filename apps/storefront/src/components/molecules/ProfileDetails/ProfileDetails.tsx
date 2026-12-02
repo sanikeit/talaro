@@ -30,19 +30,19 @@ export const ProfileDetails = ({ user }: { user: HttpTypes.StoreCustomer }) => {
       <Card className="p-0" data-testid="profile-details-info">
         <div className="p-4" data-testid="profile-name">
           <p className="label-md text-secondary" data-testid="profile-name-label">Name</p>
-          <p className="label-lg text-primary" data-testid="profile-name-value">
+          <p className="label-lg text-ink" data-testid="profile-name-value">
             {`${user.first_name} ${user.last_name}`}
           </p>
         </div>
         <Divider />
         <div className="p-4" data-testid="profile-email">
           <p className="label-md text-secondary" data-testid="profile-email-label">Email</p>
-          <p className="label-lg text-primary" data-testid="profile-email-value">{user.email}</p>
+          <p className="label-lg text-ink" data-testid="profile-email-value">{user.email}</p>
         </div>
         <Divider />
         <div className="p-4" data-testid="profile-phone">
           <p className="label-md text-secondary" data-testid="profile-phone-label">Phone number</p>
-          <p className="label-lg text-primary" data-testid="profile-phone-value">{user.phone}</p>
+          <p className="label-lg text-ink" data-testid="profile-phone-value">{user.phone}</p>
         </div>
       </Card>
       {showForm && (

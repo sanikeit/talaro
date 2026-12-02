@@ -96,14 +96,14 @@ export const ProductDetailsHeader = ({
     <div className="border rounded-sm p-5" data-testid="product-details-header">
       <div className="flex justify-between">
         <div>
-          <h1 className="heading-lg text-primary" data-testid="product-title">{product.title}</h1>
+          <h1 className="heading-lg text-ink" data-testid="product-title">{product.title}</h1>
           <div className="mt-2 flex flex-col gap-1" data-testid="product-price-container">
             {hasOffer ? (
-              <span className="heading-md text-primary" data-testid="product-price-current">
+              <span className="heading-md text-ink" data-testid="product-price-current">
                 {displayPrice}
               </span>
             ) : hasAnyPrice && variantPrice ? (
-              <span className="heading-md text-primary" data-testid="product-price-current">
+              <span className="heading-md text-ink" data-testid="product-price-current">
                 {variantPrice.calculated_price}
               </span>
             ) : (

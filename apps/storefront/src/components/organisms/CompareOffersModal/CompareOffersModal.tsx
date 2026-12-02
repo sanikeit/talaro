@@ -59,7 +59,7 @@ export const CompareOffersModal = ({
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="label-lg text-primary truncate">
+                    <p className="label-lg text-ink truncate">
                       {offer.seller?.name || "Seller"}
                     </p>
                     {index === 0 && buyable && (
@@ -75,7 +75,7 @@ export const CompareOffersModal = ({
                 </div>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <span className="heading-sm text-primary" data-testid="compare-offer-price">
+                <span className="heading-sm text-ink" data-testid="compare-offer-price">
                   {amount !== null
                     ? convertToLocale({
                         amount,

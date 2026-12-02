@@ -94,7 +94,7 @@ const Form = () => {
           className="rounded-sm border p-4"
           data-testid="login-form-container"
         >
-          <h1 className="heading-md mb-8 uppercase text-primary">Log in</h1>
+          <h1 className="heading-md mb-8 uppercase text-ink">Log in</h1>
           <form
             onSubmit={handleSubmit(submit)}
             data-testid="login-form"
@@ -146,7 +146,7 @@ const Form = () => {
         </div>
 
         <div className="rounded-sm border p-4">
-          <h2 className="heading-md mb-4 uppercase text-primary">
+          <h2 className="heading-md mb-4 uppercase text-ink">
             Don&apos;t have an account yet?
           </h2>
           <Link

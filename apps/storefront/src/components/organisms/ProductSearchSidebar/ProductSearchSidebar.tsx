@@ -135,7 +135,7 @@ function AttributeFilter({
               <div
                 style={{ backgroundColor: value.toLowerCase() }}
                 className={cn(
-                  "w-5 h-5 border border-primary rounded-xs",
+                  "w-5 h-5 border border-secondary rounded-xs",
                   !value && "opacity-30"
                 )}
               />

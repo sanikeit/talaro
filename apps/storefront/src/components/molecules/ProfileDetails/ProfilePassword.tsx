@@ -40,7 +40,7 @@ export const ProfilePassword = ({
       <Card className="p-0">
         <div className="p-4">
           <p className="label-md text-secondary">Current password</p>
-          <p className="label-lg text-primary">****************</p>
+          <p className="label-lg text-ink">****************</p>
         </div>
         <Divider />
         <div className="p-4">

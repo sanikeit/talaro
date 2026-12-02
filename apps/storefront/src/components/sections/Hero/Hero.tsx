@@ -1,6 +1,5 @@
 import Image from "next/image"
 
-import tailwindConfig from "../../../../tailwind.config"
 import { ArrowRightIcon } from "@/icons"
 import Link from "next/link"
 
@@ -13,7 +12,7 @@ type HeroProps = {
 
 export const Hero = ({ image, heading, paragraph, buttons }: HeroProps) => {
   return (
-    <section className="w-full flex container mt-5 flex-col lg:flex-row text-primary">
+    <section className="w-full flex container mt-5 flex-col lg:flex-row text-ink">
       <Image
         src={decodeURIComponent(image)}
         width={700}
@@ -28,7 +27,7 @@ export const Hero = ({ image, heading, paragraph, buttons }: HeroProps) => {
       <div className="w-full lg:order-2">
         <div className="border rounded-sm w-full px-6 flex items-end h-[calc(100%-144px)]">
           <div>
-            <h2 className="font-bold mb-6 uppercase display-md max-w-[652px] text-4xl md:text-5xl leading-tight">
+            <h2 className="font-bold mb-6 uppercase display-md max-w-[652px]">
               {heading}
             </h2>
             <p className="text-lg mb-8">{paragraph}</p>
@@ -50,7 +49,7 @@ export const Hero = ({ image, heading, paragraph, buttons }: HeroProps) => {
                 </span>
 
                 <ArrowRightIcon
-                  color={tailwindConfig.theme.extend.backgroundColor.primary}
+                  color="currentColor"
                   aria-hidden
                 />
               </Link>

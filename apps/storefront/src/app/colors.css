@@ -1,163 +1,310 @@
 :root {
-    /* Neutral colors are the foundation of the color system. Almost everything in UI design — text, fields, backgrounds, dividers — are usually gray. */
-    --neutral-0: 255, 255, 255;
-    --neutral-25: 247, 247, 247;
-    --neutral-50: 238, 238, 238;
-    --neutral-100: 226, 226, 226;
-    --neutral-200: 198, 198, 198;
-    --neutral-300: 163, 163, 163;
-    --neutral-400: 115, 115, 115;
-    --neutral-500: 82, 82, 82;
-    --neutral-600: 64, 64, 64;
-    --neutral-700: 38, 38, 38;
-    --neutral-800: 27, 27, 27;
-    --neutral-900: 22, 22, 22;
-    --neutral-1000: 9, 9, 9;
+  color-scheme: light dark;
 
-    /* Brand colors are used across all interactive elements such as buttons, links, inputs, etc. This color can define the overall feel and can elicit emotion. */
-    --brand-25: 247, 247, 247;
-    --brand-50: 238, 238, 238;
-    --brand-100: 226, 226, 226;
-    --brand-200: 198, 198, 198;
-    --brand-300: 163, 163, 163;
-    --brand-400: 115, 115, 115;
-    --brand-500: 82, 82, 82;
-    --brand-600: 64, 64, 64;
-    --brand-700: 27, 27, 27;
-    --brand-800: 22, 22, 22;
-    --brand-900: 9, 9, 9;
-    
-    /* Red colors are used across error states and in "destructive" actions. */
-    --red-25: 254, 243, 242;
-    --red-50: 254, 228, 226;
-    --red-100: 255, 205, 201;
-    --red-200: 253, 170, 164;
-    --red-300: 250, 121, 111;
-    --red-400: 241, 78, 66;
-    --red-500: 217, 45, 32;
-    --red-600: 187, 37, 26;
-    --red-700: 155, 34, 25;
-    --red-800: 128, 35, 28;
-    --red-900: 70, 13, 9;
+  /* Warm Limestone (Light) Palette */
+  --rgb-canvas: 244 241 234;
+  --rgb-surface: 255 255 255;
+  --rgb-surface-elevated: 250 248 244;
+  --rgb-ink: 20 19 17;
+  --rgb-ink-secondary: 92 86 77;
+  --rgb-ink-tertiary: 125 117 105;
+  --rgb-border: 221 214 200;
+  --rgb-border-strong: 196 187 169;
+  --rgb-brand-accent: 194 65 12;
+  --rgb-action: 20 19 17;
+  --rgb-bg-disabled: 234 228 217;
+  --rgb-verified: 21 128 61;
 
-    /* Green colors communicate a positive action, positive trend, or a successful confirmation. */
-    --green-25: 239, 253, 244;
-    --green-50: 220, 252, 231;
-    --green-100: 187, 247, 208;
-    --green-200: 135, 239, 172;
-    --green-300: 73, 222, 128;
-    --green-400: 34, 197, 93;
-    --green-500: 23, 163, 74;
-    --green-600: 23, 128, 61;
-    --green-700: 22, 101, 52;
-    --green-800: 20, 83, 45;
-    --green-900: 5, 46, 22;
+  --canvas: #f4f1ea;
+  --surface: #ffffff;
+  --surface-elevated: #faf8f4;
 
-    /* Yellow colors may indicate a problem or that an action is potentially destructive or "on-hold". */
-    --yellow-25: 255, 251, 237;
-    --yellow-50: 255, 247, 212;
-    --yellow-100: 255, 235, 168;
-    --yellow-200: 255, 218, 113;
-    --yellow-300: 255, 191, 56;
-    --yellow-400: 253, 167, 18;
-    --yellow-500: 247, 144, 9;
-    --yellow-600: 197, 106, 9;
-    --yellow-700: 157, 83, 15;
-    --yellow-800: 126, 69, 16;
-    --yellow-900: 68, 33, 6;
+  --ink: #141311;
+  --ink-secondary: #5c564d;
+  --ink-tertiary: #7d7569;
 
-    /* Blue colors are used to provide users with information about any actions or states of an application or system. */
-    --blue-25: 245, 250, 255;
-    --blue-50: 235, 244, 255;
-    --blue-100: 204, 228, 255;
-    --blue-200: 173, 211, 255;
-    --blue-300: 148, 198, 255;
-    --blue-400: 112, 179, 255;
-    --blue-500: 77, 160, 255;
-    --blue-600: 44, 138, 245;
-    --blue-700: 12, 102, 204;
-    --blue-800: 0, 67, 143;
-    --blue-900: 0, 24, 51;
+  --border: #ddd6c8;
+  --border-strong: #c4bba9;
+
+  /* Brand & Action Tokens */
+  --brand-accent: #c2410c;
+  --brand-accent-hover: #9a3412;
+  --brand-accent-soft: rgba(194, 65, 12, 0.1);
+  --brand-accent-border: rgba(194, 65, 12, 0.28);
+  --brand-accent-text: #9a3412;
+
+  --action: #141311;
+  --action-pressed: #2b2824;
+  --action-foreground: #faf8f4;
+
+  /* Verification & Status */
+  --verified: #15803d;
+  --verified-bg: #dcfce7;
+  --stale: #b45309;
+  --stale-bg: #fef3c7;
+
+  --whatsapp: #15803d;
+  --whatsapp-hover: #166534;
+  --whatsapp-foreground: #ffffff;
+  --whatsapp-bg: #15803d;
+  --whatsapp-bg-hover: #166534;
+
+  --price: #141311;
+
+  --glass: rgba(250, 248, 244, 0.88);
+  --glass-border: rgba(20, 19, 17, 0.1);
+
+  --radius-utility: 8px;
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px rgba(20, 19, 17, 0.04), 0 8px 24px -12px rgba(20, 19, 17, 0.08);
+  --shadow-card-hover: 0 4px 14px rgba(20, 19, 17, 0.08), 0 18px 36px -14px rgba(20, 19, 17, 0.14);
+  --shadow-sticky: 0 -4px 18px rgba(20, 19, 17, 0.08);
+
+  /* Storefront Utility Aliases (Full CSS Colors) */
+  --bg-primary: var(--surface);
+  --bg-secondary: var(--canvas);
+  --bg-tertiary: var(--ink);
+
+  --bg-component-primary: #faf8f4;
+  --bg-component-primary-hover: #efebe2;
+  --bg-component-primary-pressed: #e4ded2;
+  --bg-component-secondary: #f4f1ea;
+  --bg-component-secondary-hover: #eae4d9;
+  --bg-component-secondary-pressed: #ded6c7;
+
+  --bg-action-primary: var(--action);
+  --bg-action-primary-hover: var(--action-pressed);
+  --bg-action-primary-pressed: #3b3731;
+  --bg-action-secondary: rgba(20, 19, 17, 0.06);
+  --bg-action-secondary-hover: rgba(20, 19, 17, 0.11);
+  --bg-action-secondary-pressed: rgba(20, 19, 17, 0.16);
+  --bg-action-tertiary: rgba(20, 19, 17, 0.06);
+  --bg-action-tertiary-hover: rgba(20, 19, 17, 0.11);
+  --bg-action-tertiary-pressed: rgba(20, 19, 17, 0.16);
+
+  --bg-negative-primary: #dc2626;
+  --bg-negative-primary-hover: #b91c1c;
+  --bg-negative-primary-pressed: #991b1b;
+  --bg-negative-secondary: #fee2e2;
+  --bg-negative-secondary-hover: #fecaca;
+  --bg-negative-secondary-pressed: #fca5a5;
+
+  --bg-positive-primary: #15803d;
+  --bg-positive-primary-hover: #166534;
+  --bg-positive-primary-pressed: #14532d;
+  --bg-positive-secondary: #dcfce7;
+  --bg-positive-secondary-hover: #bbf7d0;
+  --bg-positive-secondary-pressed: #86efac;
+
+  --bg-warning-primary: #b45309;
+  --bg-warning-primary-hover: #92400e;
+  --bg-warning-primary-pressed: #78350f;
+  --bg-warning-secondary: #fef3c7;
+  --bg-warning-secondary-hover: #fde68a;
+  --bg-warning-secondary-pressed: #fcd34d;
+
+  --bg-disabled: #eae4d9;
+
+  --content-primary: var(--ink);
+  --content-secondary: var(--ink-secondary);
+  --content-tertiary: var(--surface);
+
+  --content-action-primary: var(--action);
+  --content-action-primary-hover: var(--action-pressed);
+  --content-action-primary-pressed: #3b3731;
+  --content-action-on-primary: var(--action-foreground);
+  --content-action-on-secondary: var(--ink);
+  --content-action-on-tertiary: var(--ink);
+
+  --content-positive-primary: #15803d;
+  --content-positive-on-primary: #ffffff;
+  --content-positive-on-secondary: #14532d;
+
+  --content-negative-primary: #b91c1c;
+  --content-negative-on-primary: #ffffff;
+  --content-negative-on-secondary: #7f1d1d;
+
+  --content-warning-primary: #b45309;
+  --content-warning-on-primary: #ffffff;
+  --content-warning-on-secondary: #78350f;
+
+  --content-disabled: var(--ink-tertiary);
+
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --border-action: var(--action);
+  --border-negative-primary: #ef4444;
+  --border-negative-secondary: #fecaca;
+  --border-positive-primary: #16a34a;
+  --border-positive-secondary: #bbf7d0;
+  --border-warning-primary: #f59e0b;
+  --border-warning-secondary: #fde68a;
+  --border-disabled: var(--border);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-border: var(--border);
+  --color-verified: var(--verified);
+  --color-verified-bg: var(--verified-bg);
+  --color-price: var(--price);
+
+  --color-scrollbar-track: #eae4d9;
+  --color-scrollbar-thumb: #9e9587;
 }
 
-:root {
-    --bg-primary: var(--neutral-1000);
-    --bg-secondary: var(--neutral-900);
-    --bg-tertiary: var(--neutral-0);
+.light {
+  color-scheme: light;
+}
 
-    --bg-component-primary: var(--neutral-900);
-    --bg-component-primary-hover: var(--neutral-800);
-    --bg-component-primary-pressed: var(--neutral-700);
-    --bg-component-secondary: var(--neutral-800);
-    --bg-component-secondary-hover: var(--neutral-700);
-    --bg-component-secondary-pressed: var(--neutral-600);
+.dark {
+  color-scheme: dark;
 
-    --bg-action-primary: var(--neutral-0);
-    --bg-action-primary-hover: var(--neutral-100);
-    --bg-action-primary-pressed: var(--neutral-200);
-    --bg-action-secondary: rgba(var(--neutral-0), 0.08);
-    --bg-action-secondary-hover: rgba(var(--neutral-0), 0.14);
-    --bg-action-secondary-pressed: rgba(var(--neutral-0), 0.2);
-    --bg-action-tertiary: rgba(var(--neutral-0), 0.08);
-    --bg-action-tertiary-hover: rgba(var(--neutral-0), 0.14);
-    --bg-action-tertiary-pressed: rgba(var(--neutral-0), 0.2);
+  --rgb-canvas: 17 16 14;
+  --rgb-surface: 25 24 21;
+  --rgb-surface-elevated: 34 32 28;
+  --rgb-ink: 250 248 244;
+  --rgb-ink-secondary: 176 168 155;
+  --rgb-ink-tertiary: 127 120 109;
+  --rgb-border: 46 43 38;
+  --rgb-border-strong: 67 63 55;
+  --rgb-brand-accent: 234 88 12;
+  --rgb-action: 250 248 244;
+  --rgb-bg-disabled: 34 32 28;
+  --rgb-verified: 134 239 172;
 
-    --bg-negative-primary: var(--red-600);
-    --bg-negative-primary-hover: var(--red-700);
-    --bg-negative-primary-pressed: var(--red-800);
-    --bg-negative-secondary: var(--red-50);
-    --bg-negative-secondary-hover: var(--red-100);
-    --bg-negative-secondary-pressed: var(--red-200);
+  --canvas: #11100e;
+  --surface: #191815;
+  --surface-elevated: #22201c;
 
-    --bg-positive-primary: var(--green-700);
-    --bg-positive-primary-hover: var(--green-800);
-    --bg-positive-primary-pressed: var(--green-900);
-    --bg-positive-secondary: var(--green-50);
-    --bg-positive-secondary-hover: var(--green-100);
-    --bg-positive-secondary-pressed: var(--green-200);
+  --ink: #faf8f4;
+  --ink-secondary: #b0a89b;
+  --ink-tertiary: #7f786d;
 
-    --bg-warning-primary: var(--yellow-700);
-    --bg-warning-primary-hover: var(--yellow-800);
-    --bg-warning-primary-pressed: var(--yellow-900);
-    --bg-warning-secondary: var(--yellow-50);
-    --bg-warning-secondary-hover: var(--yellow-100);
-    --bg-warning-secondary-pressed: var(--yellow-200);
+  --border: #2e2b26;
+  --border-strong: #433f37;
 
-    --bg-disabled: var(--neutral-200);
+  --brand-accent: #ea580c;
+  --brand-accent-hover: #fb923c;
+  --brand-accent-soft: rgba(234, 88, 12, 0.16);
+  --brand-accent-border: rgba(251, 146, 60, 0.35);
+  --brand-accent-text: #fdba74;
 
-    --content-primary: var(--neutral-0);
-    --content-secondary: var(--neutral-300);
-    --content-tertiary: var(--neutral-1000);
+  --action: #faf8f4;
+  --action-pressed: #e7e2d8;
+  --action-foreground: #11100e;
 
-    --content-action-primary: var(--neutral-0);
-    --content-action-primary-hover: var(--neutral-0);
-    --content-action-primary-pressed: var(--neutral-0);
-    --content-action-on-primary: var(--neutral-1000);
-    --content-action-on-secondary: var(--neutral-0);
-    --content-action-on-tertiary: var(--neutral-1000);
+  --verified: #86efac;
+  --verified-bg: #122d1d;
+  --stale: #fcd34d;
+  --stale-bg: #33240a;
 
-    --content-positive-primary: var(--green-300);
-    --content-positive-on-primary: var(--neutral-0);
-    --content-positive-on-secondary: var(--green-800);
+  --whatsapp: #16a34a;
+  --whatsapp-hover: #15803d;
+  --whatsapp-foreground: #ffffff;
+  --whatsapp-bg: #16a34a;
+  --whatsapp-bg-hover: #15803d;
 
-    --content-negative-primary: var(--red-300);
-    --content-negative-on-primary: var(--neutral-0);
-    --content-negative-on-secondary: var(--red-800);
+  --price: #faf8f4;
 
-    --content-warning-primary: var(--yellow-300);
-    --content-warning-on-primary: var(--neutral-0);
-    --content-warning-on-secondary: var(--yellow-800);
+  --glass: rgba(25, 24, 21, 0.88);
+  --glass-border: rgba(250, 248, 244, 0.12);
 
-    --content-disabled: var(--neutral-400);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 6px 18px rgba(0, 0, 0, 0.45), 0 20px 42px -16px rgba(0, 0, 0, 0.65);
+  --shadow-sticky: 0 -4px 18px rgba(0, 0, 0, 0.45);
 
-    --border-primary: var(--neutral-800);
-    --border-secondary: var(--neutral-200);
-    --border-action: var(--neutral-0);
-    --border-negative-primary: var(--red-700);
-    --border-negative-secondary: var(--red-200);
-    --border-positive-primary: var(--green-800);
-    --border-positive-secondary: var(--green-200);
-    --border-warning-primary: var(--yellow-800);
-    --border-warning-secondary: var(--yellow-50);
-    --border-disabled: var(--neutral-400);
+  --bg-primary: var(--surface);
+  --bg-secondary: var(--canvas);
+  --bg-tertiary: var(--ink);
+
+  --bg-component-primary: #22201c;
+  --bg-component-primary-hover: #2c2924;
+  --bg-component-primary-pressed: #36322c;
+  --bg-component-secondary: #191815;
+  --bg-component-secondary-hover: #22201c;
+  --bg-component-secondary-pressed: #2c2924;
+
+  --bg-action-primary: var(--action);
+  --bg-action-primary-hover: var(--action-pressed);
+  --bg-action-primary-pressed: #d6cec0;
+  --bg-action-secondary: rgba(250, 248, 244, 0.08);
+  --bg-action-secondary-hover: rgba(250, 248, 244, 0.14);
+  --bg-action-secondary-pressed: rgba(250, 248, 244, 0.2);
+  --bg-action-tertiary: rgba(250, 248, 244, 0.08);
+  --bg-action-tertiary-hover: rgba(250, 248, 244, 0.14);
+  --bg-action-tertiary-pressed: rgba(250, 248, 244, 0.2);
+
+  --bg-negative-secondary: #450a0a;
+  --bg-negative-secondary-hover: #7f1d1d;
+  --bg-positive-secondary: #0f291a;
+  --bg-positive-secondary-hover: #14532d;
+  --bg-warning-secondary: #3b2406;
+  --bg-warning-secondary-hover: #78350f;
+
+  --bg-disabled: #22201c;
+
+  --content-primary: var(--ink);
+  --content-secondary: var(--ink-secondary);
+  --content-tertiary: var(--canvas);
+
+  --content-action-primary: var(--action);
+  --content-action-primary-hover: var(--action-pressed);
+  --content-action-primary-pressed: #d6cec0;
+  --content-action-on-primary: var(--action-foreground);
+  --content-action-on-secondary: var(--ink);
+  --content-action-on-tertiary: var(--ink);
+
+  --content-positive-primary: #86efac;
+  --content-positive-on-secondary: #bbf7d0;
+  --content-negative-primary: #fca5a5;
+  --content-negative-on-secondary: #fecaca;
+  --content-warning-primary: #fcd34d;
+  --content-warning-on-secondary: #fde68a;
+
+  --content-disabled: var(--ink-tertiary);
+
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --border-action: var(--action);
+  --border-negative-primary: #dc2626;
+  --border-negative-secondary: #7f1d1d;
+  --border-positive-primary: #16a34a;
+  --border-positive-secondary: #14532d;
+  --border-warning-primary: #d97706;
+  --border-warning-secondary: #78350f;
+  --border-disabled: var(--border);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-border: var(--border);
+  --color-verified: var(--verified);
+  --color-verified-bg: var(--verified-bg);
+  --color-price: var(--price);
+
+  --color-scrollbar-track: #191815;
+  --color-scrollbar-thumb: #5c564d;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .dark {
+    --glass: var(--canvas);
+    --glass-border: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -21,9 +21,9 @@ export const PaginationButton = ({
     <button
       className={cn(
         'border w-10 h-10 rounded-sm label-md flex items-center justify-center hover:bg-component-hover cursor-pointer',
-        isActive && 'border-primary',
+        isActive && 'border-ink',
         disabled &&
-          'border text-disabled bg-primary hover:bg-primary cursor-default',
+          'border text-disabled bg-surface hover:bg-surface cursor-default',
         className
       )}
       disabled={disabled}

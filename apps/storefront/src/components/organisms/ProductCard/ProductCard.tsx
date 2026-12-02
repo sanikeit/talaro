@@ -32,7 +32,7 @@ export const ProductCard = ({
       data-testid="product-card"
       data-product-handle={product.handle}
     >
-      <div className="relative w-full h-full bg-primary aspect-square" data-testid="product-card-image-container">
+      <div className="relative w-full h-full bg-surface aspect-square" data-testid="product-card-image-container">
         <LocalizedClientLink
           href={`/products/${product.handle}`}
           aria-label={`View ${productName}`}
@@ -88,7 +88,7 @@ export const ProductCard = ({
               <p className="font-medium" data-testid="product-card-current-price">{cheapestPrice?.calculated_price}</p>
               {cheapestPrice?.calculated_price !==
                 cheapestPrice?.original_price && (
-                <p className="text-sm text-gray-500 line-through" data-testid="product-card-original-price">
+                <p className="text-sm text-ink-secondary line-through" data-testid="product-card-original-price">
                   {cheapestPrice?.original_price}
                 </p>
               )}

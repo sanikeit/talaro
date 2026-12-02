@@ -5,7 +5,7 @@ import { DoneIcon, ErrorIcon, CloseIcon } from '@/icons';
 export const toast = {
   info: ({ description, title }: { description?: string; title: string }) => {
     sonnerToast.info(title, {
-      className: 'bg-blue-100 text-blue-900',
+      className: 'bg-surface text-ink border border-border',
       description
     });
   },
@@ -25,7 +25,7 @@ export const toast = {
       classNames: {
         icon: 'self-start pt-2',
         toast: 'items-start gap-3',
-        title: 'text-md text-primary'
+        title: 'text-md text-ink'
       }
     });
   },
@@ -44,7 +44,7 @@ export const toast = {
       classNames: {
         icon: 'self-start pt-2',
         toast: 'items-start gap-3',
-        title: 'text-md text-primary',
+        title: 'text-md text-ink',
       }
     });
   }

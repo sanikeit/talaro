@@ -90,7 +90,7 @@ const Form = ({
     <div className="p-4">
       <Heading
         level="h1"
-        className="uppercase heading-md text-primary text-center"
+        className="uppercase heading-md text-ink text-center"
       >
         Password changed
       </Heading>
@@ -113,7 +113,7 @@ const Form = ({
     >
       <Heading
         level="h1"
-        className="uppercase heading-md text-primary"
+        className="uppercase heading-md text-ink"
       >
         Set new password
       </Heading>

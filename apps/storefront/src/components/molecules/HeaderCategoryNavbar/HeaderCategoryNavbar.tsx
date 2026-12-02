@@ -35,8 +35,8 @@ const HeaderCategoryNavbarView = ({
             href={`/categories/${handle}`}
             onClick={() => (onClose ? onClose(false) : null)}
             className={cn(
-              "label-large uppercase text-primary hover:opacity-80 transition-opacity py-2 font-semibold px-8",
-              isActive && "border-b border-primary"
+              "label-large uppercase text-ink hover:opacity-80 transition-opacity py-2 font-semibold px-8",
+              isActive && "border-b border-ink"
             )}
           >
             {name}

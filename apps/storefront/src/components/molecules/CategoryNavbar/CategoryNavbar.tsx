@@ -100,7 +100,7 @@ const CategoryNavbarView = ({
           href="/categories"
           onClick={handleClose}
           className={cn(
-            "label-md uppercase px-2 my-1 md:my-0 flex items-center justify-between md:flex-shrink-0 text-primary"
+            "label-md uppercase px-2 my-1 md:my-0 flex items-center justify-between md:flex-shrink-0 text-ink"
           )}
           data-testid="category-link-all-products"
         >
@@ -124,8 +124,8 @@ const CategoryNavbarView = ({
                 href={categoryUrl}
                 onClick={handleClose}
                 className={cn(
-                  "label-md uppercase px-2 py-1 my-3 md:my-0 flex items-center justify-between md:whitespace-nowrap text-primary relative z-10",
-                  isActive && "md:border-b md:border-primary"
+                  "label-md uppercase px-2 py-1 my-3 md:my-0 flex items-center justify-between md:whitespace-nowrap text-ink relative z-10",
+                  isActive && "md:border-b md:border-ink"
                 )}
                 data-testid={`category-link-${handle}`}
               >

@@ -1,29 +1,39 @@
 /* Defined colors variables */
 @import "colors.css";
 
-@font-face {
-  font-family: "Funnel Display";
-  font-style: normal;
-  font-weight: 300 800;
-  font-display: swap;
-  src: url("./fonts/funnel-display-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Funnel Display";
-  font-style: normal;
-  font-weight: 300 800;
-  font-display: swap;
-  src: url("./fonts/funnel-display-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  accent-color: var(--brand-accent);
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-scrollbar-track);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: "Funnel Display", sans-serif;
+  font-family: var(--font-sans), var(--font-hindi), system-ui, sans-serif;
+  line-height: 1.5;
+  text-align: start;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 /* Typography */
@@ -34,53 +44,73 @@ body {
   @apply text-base font-light tracking-normal;
 }
 .text-md {
-  @apply text-[14px] leading-[22px] font-light tracking-normal;
+  @apply text-[0.875rem] leading-[1.55] font-normal tracking-normal;
 }
 .text-sm {
-  @apply text-[12px] font-light tracking-normal;
+  @apply text-[0.75rem] leading-[1.45] font-normal tracking-normal;
 }
 
 .label-sm {
-  @apply text-[12px] leading-[20px] font-normal tracking-normal;
+  @apply text-[0.75rem] leading-[1.4] font-medium tracking-normal;
 }
 .label-md {
-  @apply text-[14px] leading-[22px] font-normal tracking-normal;
+  @apply text-[0.875rem] leading-[1.45] font-medium tracking-normal;
 }
 .label-lg {
-  @apply text-[16px] leading-[24px] font-semibold tracking-normal;
+  @apply text-[1rem] leading-[1.45] font-semibold tracking-normal;
 }
 .label-xl {
-  @apply text-[20px] leading-[28px] font-semibold tracking-normal;
+  @apply text-[1.25rem] leading-[1.35] font-semibold tracking-normal;
 }
 
 .heading-xs {
-  @apply text-[14px] leading-[22px] font-medium tracking-normal;
+  @apply text-[0.875rem] leading-[1.45] font-semibold tracking-normal;
 }
 .heading-sm {
-  @apply text-[16px] leading-[24px] font-medium tracking-normal;
+  @apply text-[1rem] leading-[1.4] font-semibold tracking-[-0.01em];
 }
 .heading-md {
-  @apply text-[24px] leading-[32px] font-medium tracking-normal max-md:text-[20px] max-md:leading-[28px];
+  @apply text-[1.375rem] leading-[1.25] font-semibold tracking-[-0.02em];
 }
 .heading-lg {
-  @apply text-[32px] leading-[40px] font-medium tracking-normal max-md:text-[24px] max-md:leading-[32px];
+  font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.125rem);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .heading-xl {
-  @apply text-[40px] leading-[48px] font-medium tracking-normal max-md:text-[32px] max-md:leading-[40px];
+  font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.625rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .display-sm {
-  @apply text-[56px] leading-[64px] font-medium tracking-normal max-md:text-[32px] max-md:leading-[40px];
+  font-size: clamp(2rem, 1.45rem + 2.6vw, 3.25rem);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 .display-md {
-  @apply text-[64px] leading-[72px] font-medium tracking-normal max-md:text-[40px] max-md:leading-[48px];
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
+
+.font-editorial {
+  font-family: var(--font-display), Georgia, serif;
+}
+
 .container {
-  @apply px-4 md:px-5 max-w-full w-full lg:py-8 py-4 lg:px-8;
+  @apply px-4 md:px-6 max-w-full w-full lg:py-8 py-4 lg:px-8;
 }
 
 /* Atoms components */
-
 .button-icon {
   @apply bg-primary hover:bg-action-secondary-hover active:bg-action-secondary-pressed disabled:bg-primary;
 }
@@ -111,7 +141,7 @@ button:disabled svg path {
 }
 
 .checkbox-wrapper {
-  @apply rounded-xs bg-component-secondary w-[20px] h-[20px] border border-secondary bg-component-secondary cursor-pointer;
+  @apply rounded-xs bg-component-secondary w-[20px] h-[20px] border border-secondary cursor-pointer;
 }
 .checkbox-wrapper svg {
   @apply pointer-events-none;
@@ -130,18 +160,6 @@ button:disabled svg path {
   @apply fill-primary;
 }
 
-.multi-gradient {
-  background: conic-gradient(
-    from 180deg at 50% 50%,
-    #00438f 0deg,
-    #4da0ff 50.4deg,
-    #17a34a 108deg,
-    #ffbf38 165.6deg,
-    #c56a09 217.8deg,
-    #d92d20 282.6deg,
-    #00438f 360deg
-  );
-}
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -197,62 +215,112 @@ button:disabled svg path {
   -moz-appearance: textfield;
 }
 
-/* Talaro shared surface language: compact, neutral, and consistent with the operator panels. */
+/* Talaro Bazaar Design System Utilities */
 .talaro-page {
-  @apply bg-secondary;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .talaro-hero {
-  @apply border-b border-primary bg-primary;
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(60rem 28rem at 85% -10%, var(--brand-accent-soft), transparent 65%),
+    linear-gradient(to right, rgba(130, 122, 105, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(130, 122, 105, 0.06) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .talaro-eyebrow {
-  @apply inline-flex items-center gap-2 rounded-full border border-primary bg-component-secondary px-3 py-1 label-sm font-medium text-secondary;
+  @apply inline-flex items-center gap-2 rounded-pill px-3.5 py-1.5 text-[0.75rem] font-semibold tracking-[0.02em];
+  background-color: var(--brand-accent-soft);
+  border: 1px solid var(--brand-accent-border);
+  color: var(--brand-accent-text);
 }
 
 .talaro-card {
-  @apply rounded-md border border-primary bg-primary p-6;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.talaro-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .talaro-icon-box {
-  @apply flex h-11 w-11 items-center justify-center rounded-sm bg-component-secondary text-primary;
+  @apply flex h-11 w-11 items-center justify-center rounded-xl;
+  background-color: var(--brand-accent-soft);
+  color: var(--brand-accent-text);
 }
 
 .talaro-primary-action {
-  @apply inline-flex items-center justify-center gap-2 rounded-sm bg-action px-6 py-3 label-md text-action-on-primary transition-colors hover:bg-action-hover active:bg-action-pressed;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-[0.875rem] font-semibold transition-all;
+  background-color: var(--bg-action-primary);
+  color: var(--content-action-on-primary);
+}
+
+.talaro-primary-action:hover {
+  background-color: var(--bg-action-primary-hover);
+}
+
+.talaro-accent-action {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-[0.875rem] font-semibold text-white transition-all;
+  background-color: var(--brand-accent);
+}
+
+.talaro-accent-action:hover {
+  background-color: var(--brand-accent-hover);
 }
 
 .talaro-secondary-action {
-  @apply inline-flex items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-6 py-3 label-md text-primary transition-colors hover:bg-component-hover;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-[0.875rem] font-semibold transition-all;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
 }
 
-/* Default icon paths were authored with a dark literal fill. Use the surrounding
-   foreground color so icons remain visible on both dashboard-style dark surfaces
-   and light form fields. */
+.talaro-secondary-action:hover {
+  background-color: var(--bg-component-primary-hover);
+}
+
+.talaro-whatsapp-action {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[0.8125rem] font-semibold text-white transition-colors;
+  background-color: var(--whatsapp-bg);
+}
+
+.talaro-whatsapp-action:hover {
+  background-color: var(--whatsapp-bg-hover);
+}
+
+.talaro-input {
+  @apply w-full rounded-xl px-3.5 py-2.5 text-[1rem] sm:text-[0.875rem] transition-colors;
+  background-color: var(--bg-component-primary);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+}
+
+.talaro-input::placeholder {
+  color: var(--color-ink-secondary);
+}
+
+.talaro-input:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preserve theme color inheritance for icons authored with literal #090909 */
 body svg [fill="#090909"] {
   fill: currentColor;
 }
 
 body svg [stroke="#090909"] {
   stroke: currentColor;
-}
-
-/* Seller onboarding is a light document form within the dark storefront shell. */
-.seller-request-form input,
-.seller-request-form textarea {
-  color: rgb(var(--neutral-1000));
-}
-
-.seller-request-form input::placeholder,
-.seller-request-form textarea::placeholder {
-  color: rgb(var(--neutral-500));
-}
-
-/* Keep loading placeholders on the same dark scale as the surfaces they cover. */
-.talaro-page .animate-pulse.bg-white,
-.talaro-page .animate-pulse .bg-white,
-.talaro-page .bg-gray-100,
-.talaro-page .bg-gray-200,
-.talaro-page .bg-gray-300 {
-  background-color: rgb(var(--neutral-800));
 }

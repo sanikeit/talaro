@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { MapPin, Hash, SlidersHorizontal, X } from "lucide-react";
 
 interface SellerFilterBarProps {
   initialCity?: string;
@@ -24,12 +25,8 @@ export function SellerFilterBar({
   const handleApply = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const params = new URLSearchParams();
-    if (city.trim()) {
-      params.set("city", city.trim());
-    }
-    if (pincode.trim()) {
-      params.set("pincode", pincode.trim());
-    }
+    if (city.trim()) params.set("city", city.trim());
+    if (pincode.trim()) params.set("pincode", pincode.trim());
 
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
@@ -41,56 +38,87 @@ export function SellerFilterBar({
     router.push(pathname);
   };
 
+  const hasFilters = Boolean(
+    city || pincode || searchParams.get("city") || searchParams.get("pincode")
+  );
+
   return (
-    <form
-      onSubmit={handleApply}
-      className="bg-component-secondary border border-primary rounded-md p-4 mb-8 flex flex-col md:flex-row items-stretch md:items-center gap-3"
-    >
-      <div className="flex-1">
-        <label htmlFor="city-input" className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
-          City
-        </label>
-        <input
-          id="city-input"
-          type="text"
-          placeholder="City"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          className="w-full px-3 py-2 bg-component-primary border border-primary rounded-md text-sm text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-action"
-        />
-      </div>
-
-      <div className="flex-1">
-        <label htmlFor="pincode-input" className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
-          Pincode
-        </label>
-        <input
-          id="pincode-input"
-          type="text"
-          placeholder="Pincode"
-          value={pincode}
-          onChange={(e) => setPincode(e.target.value)}
-          className="w-full px-3 py-2 bg-component-primary border border-primary rounded-md text-sm text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-action"
-        />
-      </div>
-
-      <div className="flex items-center gap-2 pt-2 md:pt-5">
-        <button
-          type="submit"
-          className="talaro-primary-action px-5 py-2 text-sm"
-        >
-          Filter
-        </button>
-        {(city || pincode || searchParams.get("city") || searchParams.get("pincode")) && (
-          <button
-            type="button"
-            onClick={handleClear}
-            className="px-4 py-2 border border-primary text-primary hover:bg-component-primary text-sm font-medium rounded-md transition-colors"
+    <search>
+      <form
+        onSubmit={handleApply}
+        className="talaro-card p-4 mb-8 flex flex-col md:flex-row items-stretch md:items-end gap-3"
+      >
+        <div className="flex-1">
+          <label
+            htmlFor="city-input"
+            className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
           >
-            Clear
+            City
+          </label>
+          <div className="relative flex items-center">
+            <MapPin
+              size={16}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 text-ink-secondary"
+            />
+            <input
+              id="city-input"
+              name="city"
+              type="text"
+              placeholder="e.g. Sirsa, Jaipur, Mumbai"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              autoComplete="address-level2"
+              className="talaro-input pl-10"
+            />
+          </div>
+        </div>
+
+        <div className="flex-1">
+          <label
+            htmlFor="pincode-input"
+            className="block text-xs font-semibold text-ink-secondary uppercase tracking-wider mb-1.5"
+          >
+            Pincode
+          </label>
+          <div className="relative flex items-center">
+            <Hash
+              size={16}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 text-ink-secondary"
+            />
+            <input
+              id="pincode-input"
+              name="pincode"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="e.g. 125055"
+              value={pincode}
+              onChange={(e) => setPincode(e.target.value)}
+              autoComplete="postal-code"
+              className="talaro-input pl-10"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 pt-1 md:pt-0">
+          <button type="submit" className="talaro-accent-action flex-1 md:flex-none px-5">
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Filter</span>
           </button>
-        )}
-      </div>
-    </form>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="talaro-secondary-action px-4"
+            >
+              <X size={15} aria-hidden="true" />
+              <span>Clear</span>
+            </button>
+          )}
+        </div>
+      </form>
+    </search>
   );
 }

@@ -20,7 +20,7 @@ export function Avatar({
   "data-testid": dataTestId,
 }: AvatarProps) {
   const baseClasses =
-    "inline-flex items-center justify-center rounded-sm text-primary font-medium border"
+    "inline-flex items-center justify-center rounded-sm text-ink font-medium border"
   const sizeClasses = {
     small: "w-8 h-8 text-sm",
     large: "w-12 h-12 text-lg !font-semibold",

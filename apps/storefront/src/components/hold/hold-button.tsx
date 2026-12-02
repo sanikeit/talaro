@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Clock } from "lucide-react";
 import { HoldModal } from "./hold-modal";
 
 interface HoldButtonProps {
@@ -30,8 +31,9 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
         type="button"
         disabled
         title="This item is currently reserved on courtesy hold by another buyer."
-        className="inline-flex items-center justify-center px-3 py-2 bg-component-primary text-secondary border border-primary text-xs font-semibold rounded-md cursor-not-allowed opacity-90"
+        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-utility border border-border bg-component-primary px-3 py-2 text-xs font-semibold text-ink-secondary cursor-not-allowed opacity-85"
       >
+        <Clock size={13} aria-hidden="true" />
         <span>Held (24h)</span>
       </button>
     );
@@ -42,9 +44,10 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
       <button
         type="button"
         onClick={() => setModalOpen(true)}
-        className="inline-flex items-center justify-center px-3 py-2 border border-primary hover:bg-component-primary text-primary text-xs font-semibold rounded-md transition-colors"
+        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-utility border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-component-primary-hover transition-colors"
       >
-        <span>24h hold</span>
+        <Clock size={13} aria-hidden="true" className="text-accent-text" />
+        <span>24h Hold</span>
       </button>
 
       <HoldModal

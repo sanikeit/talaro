@@ -1,10 +1,32 @@
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans, Instrument_Serif, Noto_Sans_Devanagari } from 'next/font/google';
+import { ThemeProvider } from 'next-themes';
 
 import './globals.css';
 
-import { Toaster } from '@medusajs/ui';
+import { Toaster } from 'sonner';
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
 
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: ['400'],
+  style: ['normal', 'italic'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const hindi = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-hindi',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: {
@@ -14,7 +36,7 @@ export const metadata: Metadata = {
     default: process.env.NEXT_PUBLIC_SITE_NAME || 'Talaro'
   },
   description:
-    process.env.NEXT_PUBLIC_SITE_DESCRIPTION || 'Find verified local suppliers near you',
+    process.env.NEXT_PUBLIC_SITE_DESCRIPTION || 'Discover verified local shops and real stock near you',
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000')
 };
 
@@ -23,16 +45,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
-  // LocaleProvider sets the visitor's language once the [locale] segment renders.
   const htmlLang = 'en';
 
   return (
     <html
       lang={htmlLang}
-      className=""
+      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${hindi.variable}`}
+      suppressHydrationWarning
     >
       <head>
+        <meta name="color-scheme" content="light dark" />
         <link
           rel="preconnect"
           href="https://i.imgur.com"
@@ -42,7 +64,6 @@ export default function RootLayout({
           rel="dns-prefetch"
           href="https://i.imgur.com"
         />
-        {/* Image origins for faster LCP */}
         <link
           rel="preconnect"
           href="https://medusa-public-images.s3.eu-west-1.amazonaws.com"
@@ -62,9 +83,11 @@ export default function RootLayout({
           href="https://s3.eu-central-1.amazonaws.com"
         />
       </head>
-      <body className="relative bg-primary text-secondary antialiased">
-        {children}
-        <Toaster position="top-right" />
+      <body className="relative min-h-dvh bg-canvas text-ink antialiased selection:bg-[#ea580c]/20 selection:text-ink">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          {children}
+          <Toaster position="top-right" toastOptions={{ style: { background: "var(--surface)", color: "var(--ink)", borderColor: "var(--border)" } }} />
+        </ThemeProvider>
       </body>
     </html>
   );
