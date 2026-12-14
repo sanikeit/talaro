@@ -1,3 +1,5 @@
+"use client"
+
 import { AlertTriangle, BadgeCheck, HelpCircle } from "lucide-react"
 
 export type AvailabilityState = "green" | "yellow" | "red"

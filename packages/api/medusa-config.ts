@@ -82,5 +82,8 @@ module.exports = withMercur({
     {
       resolve: './src/modules/availability',
     },
+    {
+      resolve: './src/modules/catalog-import',
+    },
   ],
 })

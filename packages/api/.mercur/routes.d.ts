@@ -942,6 +942,10 @@ export type Routes = typeof import("../src/api/route") & {
         invites: typeof import("../src/api/vendor/invites/route");
         listings: typeof import("../src/api/vendor/listings/route") & {
             $id: typeof import("../src/api/vendor/listings/[id]/route");
+            importDrafts: typeof import("../src/api/vendor/listings/import-drafts/route") & {
+                $id: typeof import("../src/api/vendor/listings/import-drafts/[id]/route");
+            };
+            importUrl: typeof import("../src/api/vendor/listings/import-url/route");
             templates: typeof import("../src/api/vendor/listings/templates/route");
         };
     };
