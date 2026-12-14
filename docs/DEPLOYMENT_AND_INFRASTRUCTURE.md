@@ -80,7 +80,7 @@ In your backend service, switch to the **Settings** tab:
    - **Builder:** `NIXPACKS` (or select `DOCKERFILE` if you prefer the Docker build).
    - **Custom Build Command:** (leave empty; `railway.json` + `nixpacks.toml` own this):
      ```bash
-     bun run build
+     export PATH="$HOME/.bun/bin:$PATH" && bun run build
      ```
    - **Runtime:** Nixpacks installs Bun **1.4.5** and runs `bun install --frozen-lockfile`.
      The Railway build command must not run `bun install` again.
