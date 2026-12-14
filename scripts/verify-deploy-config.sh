@@ -7,10 +7,12 @@ cd "$ROOT"
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 grep -q 'bun-v1.4.5' nixpacks.toml || fail "Nixpacks must install Bun 1.4.5"
+grep -q 'BUN_INSTALL=/usr' nixpacks.toml || fail "Nixpacks must install Bun on the system PATH"
 grep -q -- '--frozen-lockfile' nixpacks.toml || fail "Nixpacks must use frozen lockfile"
 ! grep -q '^cmds = \["bun install"\]' nixpacks.toml || fail "Nixpacks must not use bare bun install"
 ! grep -q '"buildCommand": "bun install' railway.json || fail "Railway must not install twice"
-grep -q '"buildCommand": "export PATH=\\\"\$HOME/.bun/bin:\$PATH\\\" && bun run build"' railway.json || fail "Railway build command must expose the installed Bun binary"
+grep -q '"buildCommand": "bun run build"' railway.json || fail "Railway build command missing"
+! grep -q '\.bun/bin' nixpacks.toml railway.json || fail "Bun must not rely on a shell-local PATH"
 grep -q 'bun x medusa db:migrate' railway.json || fail "Railway migration command missing"
 
 node -e '
