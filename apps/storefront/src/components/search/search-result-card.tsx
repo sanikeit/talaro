@@ -3,6 +3,10 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { buildProductEnquiryLink } from "@/lib/whatsapp";
 import { HoldButton } from "@/components/hold/hold-button";
 import { ResilientImage } from "@/components/common/ResilientImage";
+import {
+  AvailabilityBadge,
+  AvailabilityReportButton,
+} from "@/components/common/availability-badge";
 
 export interface SearchProduct {
   id: string;
@@ -23,6 +27,8 @@ export interface SearchProduct {
     price: number;
     currency: string;
     stock_status: string;
+    availability_state?: "green" | "yellow" | "red";
+    last_confirmed_at?: string | null;
     is_held?: boolean;
   }>;
 }
@@ -43,6 +49,8 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
     .filter((p) => typeof p === "number" && !isNaN(p));
 
   const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
+  const primaryOffer = product.offers?.[0];
+  const canHold = Boolean(primaryOffer?.id);
   let priceDisplay: string;
   if (prices.length > 0) {
     const maxPrice = Math.max(...prices);
@@ -70,11 +78,17 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
               </div>
             }
           />
-          {product.is_held && (
-            <span className="absolute top-3 left-3 z-10 rounded-pill bg-stale-bg px-2.5 py-1 text-[11px] font-semibold text-stale border border-warning/30">
-              On Hold (24h)
-            </span>
-          )}
+          <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
+            {product.is_held && (
+              <span className="rounded-pill bg-stale-bg px-2.5 py-1 text-[11px] font-semibold text-stale border border-warning/30">
+                On Hold (24h)
+              </span>
+            )}
+            <AvailabilityBadge
+              state={primaryOffer?.availability_state}
+              lastConfirmedAt={primaryOffer?.last_confirmed_at}
+            />
+          </div>
         </div>
 
         <div className="p-4 pb-3">
@@ -129,15 +143,20 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
           </LocalizedClientLink>
         )}
 
-        <HoldButton
-          offerId={product.offers?.[0]?.id || product.id}
-          productTitle={product.title}
-          productThumbnail={product.thumbnail}
-          price={minPrice}
-          sellerName={seller.name}
-          sellerCity={seller.city}
-          isHeld={product.is_held}
-        />
+        <div className="flex flex-col items-end gap-1">
+          <HoldButton
+            offerId={primaryOffer?.id || ""}
+            productTitle={product.title}
+            productThumbnail={product.thumbnail}
+            price={minPrice}
+            sellerName={seller.name}
+            sellerCity={seller.city}
+            isHeld={!canHold || product.is_held}
+          />
+          {primaryOffer?.id && (
+            <AvailabilityReportButton offerId={primaryOffer.id} />
+          )}
+        </div>
       </div>
     </article>
   );

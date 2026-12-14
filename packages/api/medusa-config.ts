@@ -79,5 +79,8 @@ module.exports = withMercur({
     {
       resolve: './src/modules/seller-hold',
     },
+    {
+      resolve: './src/modules/availability',
+    },
   ],
 })

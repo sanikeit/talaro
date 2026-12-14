@@ -2,6 +2,10 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { applyRateLimit } from "../../../utils/rate-limiter";
 import { SELLER_HOLD_MODULE } from "../../../modules/seller-hold";
+import {
+  availabilityPayload,
+  listAvailabilityByOfferIds,
+} from "../../../utils/availability";
 
 interface ProductSellerGroup {
   id: string;
@@ -23,6 +27,8 @@ interface ProductSellerGroup {
     price: number;
     currency: string;
     stock_status: string;
+    availability_state?: "green" | "yellow" | "red";
+    last_confirmed_at?: string | null;
     is_held?: boolean;
     hold_expires_at?: string | null;
   }>;
@@ -251,11 +257,19 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     } catch (_e) {}
   }
 
+  const availabilityMap = await listAvailabilityByOfferIds(
+    req.scope,
+    pageOfferIds
+  );
+
   const products = pagedGroups.map((g) => {
     const enrichedOffers = g.offers.map((o) => {
       const holdInfo = activeHoldMap.get(o.id);
+      const availability = availabilityPayload(availabilityMap.get(o.id));
       return {
         ...o,
+        availability_state: availability.state,
+        last_confirmed_at: availability.last_confirmed_at,
         is_held: Boolean(holdInfo),
         hold_expires_at: holdInfo ? holdInfo.expires_at : null,
       };

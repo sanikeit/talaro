@@ -1,6 +1,10 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { applyRateLimit } from "../../../../utils/rate-limiter";
+import {
+  availabilityPayload,
+  listAvailabilityByOfferIds,
+} from "../../../../utils/availability";
 
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   if (!applyRateLimit(req, res, 60)) {
@@ -70,6 +74,11 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     },
   });
 
+  const availabilityMap = await listAvailabilityByOfferIds(
+    req.scope,
+    (offers || []).map((offer: any) => offer.id)
+  );
+
   const productMap = new Map<
     string,
     {
@@ -79,6 +88,13 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       variants_count: number;
       offers_count: number;
       prices: { amount: number; currency: string }[];
+      offers: {
+        id: string;
+        price: number;
+        currency: string;
+        availability_state: "green" | "yellow" | "red";
+        last_confirmed_at: string | null;
+      }[];
     }
   >();
 
@@ -112,11 +128,20 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
         variants_count: Array.isArray(prod.variants) ? prod.variants.length : 1,
         offers_count: 0,
         prices: [],
+        offers: [],
       };
       productMap.set(prod.id, entry);
     }
 
     entry.offers_count += 1;
+    const availability = availabilityPayload(availabilityMap.get(offer.id));
+    entry.offers.push({
+      id: offer.id,
+      price: inrPrices[0]!.amount,
+      currency: "inr",
+      availability_state: availability.state,
+      last_confirmed_at: availability.last_confirmed_at,
+    });
 
     for (const p of inrPrices) {
       if (!p) continue;
@@ -140,6 +165,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
         thumbnail: p.thumbnail,
         variants_count: p.variants_count,
         offers_count: p.offers_count,
+        offers: p.offers,
         min_price: minPrice,
         max_price: maxPrice,
         currency: "inr",
