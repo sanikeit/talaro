@@ -85,5 +85,8 @@ module.exports = withMercur({
     {
       resolve: './src/modules/catalog-import',
     },
+    {
+      resolve: './src/modules/listing-moderation',
+    },
   ],
 })

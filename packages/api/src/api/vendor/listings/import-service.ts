@@ -6,7 +6,19 @@ import {
   scrapeProductHtml,
 } from "../../../utils/listing-scraper"
 import { formatWithSmallModel } from "../../../utils/listing-formatter"
+import { mirrorRemoteImage } from "../../../utils/image-mirror"
 import { createQuickListing } from "./service"
+
+function isTalaroHostedUrl(rawUrl: string): boolean {
+  const configured =
+    process.env.FILE_BACKEND_URL?.trim() ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN
+      ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}/static`
+      : process.env.NODE_ENV === "production"
+        ? "https://talaro-production.up.railway.app/static"
+        : "http://localhost:9000/static")
+  return rawUrl === configured || rawUrl.startsWith(`${configured.replace(/\/+$/, "")}/`)
+}
 
 function importService(container: any) {
   return container.resolve(CATALOG_IMPORT_MODULE) as any
@@ -39,6 +51,7 @@ export async function importListingFromUrl(
         attributes: listing.attributes,
         price_mode: listing.price_mode,
         price_amount: listing.price_amount,
+        image_url: listing.image_url,
         source_price_text: listing.source_price_text,
         source_currency: listing.source_currency,
       },
@@ -57,6 +70,7 @@ export async function importListingFromUrl(
       category_id: listing.category_id,
       description: listing.description,
       image_url: listing.image_url,
+      source_image_url: listing.image_url,
       attributes: listing.attributes,
       price_mode: listing.price_mode,
       price_amount: listing.price_amount,
@@ -94,7 +108,7 @@ export async function approveImportDraft(
     throw new Error("Import draft not found.")
   }
 
-  const input: QuickListingInput = validateListingInput({
+  const draftInput = validateListingInput({
     title: body.title ?? draft.title,
     category_id: body.category_id ?? draft.category_id,
     description: body.description ?? draft.description,
@@ -105,6 +119,22 @@ export async function approveImportDraft(
       body.price_amount !== undefined ? body.price_amount : draft.price_amount,
   })
 
+  // Import the image into Talaro-owned storage only after the seller has
+  // approved the draft. Never publish a source hotlink.
+  let imageUrl = draftInput.image_url
+  if (imageUrl && !isTalaroHostedUrl(imageUrl)) {
+    try {
+      imageUrl = (await mirrorRemoteImage(container, imageUrl)).url
+    } catch (error) {
+      throw new Error(
+        `Could not copy the product image to Talaro: ${
+          error instanceof Error ? error.message : "unknown error"
+        }. Replace or remove the image and try again.`
+      )
+    }
+  }
+  const input: QuickListingInput = { ...draftInput, image_url: imageUrl }
+
   const result = await createQuickListing(container, sellerId, memberId, input)
   await service.updateImportDrafts([
     {
@@ -114,6 +144,7 @@ export async function approveImportDraft(
       category_id: input.category_id,
       description: input.description,
       image_url: input.image_url,
+      source_image_url: draft.source_image_url || draft.image_url || null,
       attributes: input.attributes,
       price_mode: input.price_mode,
       price_amount: input.price_amount,

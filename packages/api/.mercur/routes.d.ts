@@ -510,6 +510,12 @@ export type Routes = typeof import("../src/api/route") & {
             };
         };
         custom: typeof import("../src/api/admin/custom/route");
+        listings: typeof import("../src/api/admin/listings/route") & {
+            $id: typeof import("../src/api/admin/listings/[id]/route") & {
+                moderate: typeof import("../src/api/admin/listings/[id]/moderate/route");
+            };
+            templates: typeof import("../src/api/admin/listings/templates/route");
+        };
         sellerRequests: typeof import("../src/api/admin/seller-requests/route") & {
             $id: {
                 approve: typeof import("../src/api/admin/seller-requests/[id]/approve/route");

@@ -12,6 +12,7 @@ export const ImportDraft = model
     category_id: model.text(),
     description: model.text().nullable(),
     image_url: model.text().nullable(),
+    source_image_url: model.text().nullable(),
     attributes: model.json(),
     price_mode: model.text().default("on_request"),
     price_amount: model.number().nullable(),
