@@ -243,34 +243,60 @@ export async function mirrorRemoteImage(
     throw new Error("Talaro could not store the product image.")
   }
 
-  const [asset] = await service.createImageAssets([
-    {
+  let asset: any
+  let deduplicated = false
+  try {
+    ;[asset] = await service.createImageAssets([
+      {
+        content_hash: contentHash,
+        source_url: rawUrl,
+        image_url: image.url,
+        thumbnail_url: thumbnail.url,
+        image_file_key: image.key || image.Key || null,
+        thumbnail_file_key: thumbnail.key || thumbnail.Key || null,
+        mime_type: "image/webp",
+        bytes: optimized.image.byteLength,
+        thumbnail_bytes: optimized.thumbnail.byteLength,
+        width: optimized.width,
+        height: optimized.height,
+      },
+    ])
+  } catch (error) {
+    // Another import may have stored the same bytes concurrently. Reuse its
+    // asset and remove our duplicate uploads instead of failing the seller.
+    const [existing] = await service.listImageAssets({
       content_hash: contentHash,
-      source_url: rawUrl,
-      image_url: image.url,
-      thumbnail_url: thumbnail.url,
-      image_file_key: image.key || image.Key || null,
-      thumbnail_file_key: thumbnail.key || thumbnail.Key || null,
-      mime_type: "image/webp",
-      bytes: optimized.image.byteLength,
-      thumbnail_bytes: optimized.thumbnail.byteLength,
-      width: optimized.width,
-      height: optimized.height,
-    },
-  ])
+    })
+    if (!existing) throw error
+    asset = existing
+    deduplicated = true
+    const provider = fileProvider(container)
+    const duplicateKeys = [image.key || image.Key, thumbnail.key || thumbnail.Key]
+      .filter(Boolean)
+      .filter(
+        (key) =>
+          key !== existing.image_file_key &&
+          key !== existing.thumbnail_file_key
+      )
+    if (duplicateKeys.length && provider?.delete) {
+      await provider.delete(
+        duplicateKeys.map((fileKey: string) => ({ fileKey }))
+      )
+    }
+  }
 
   return {
-    url: image.url,
-    thumbnail_url: thumbnail.url,
-    filename,
-    mimeType: "image/webp",
-    bytes: optimized.image.byteLength,
-    thumbnail_bytes: optimized.thumbnail.byteLength,
+    url: asset.image_url,
+    thumbnail_url: asset.thumbnail_url || asset.image_url,
+    filename: asset.image_file_key || filename,
+    mimeType: asset.mime_type,
+    bytes: Number(asset.bytes),
+    thumbnail_bytes: Number(asset.thumbnail_bytes || 0),
     content_hash: contentHash,
     asset_id: asset.id,
-    width: optimized.width,
-    height: optimized.height,
-    deduplicated: false,
+    width: asset.width ?? null,
+    height: asset.height ?? null,
+    deduplicated,
   }
 }
 

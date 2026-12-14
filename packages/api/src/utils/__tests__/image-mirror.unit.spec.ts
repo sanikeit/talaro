@@ -78,9 +78,20 @@ describe("image mirroring", () => {
       })
     const service = {
       listImageAssets: jest.fn().mockResolvedValue([]),
-      createImageAssets: jest
-        .fn()
-        .mockResolvedValue([{ id: "asset_1" }]),
+      createImageAssets: jest.fn().mockResolvedValue([
+        {
+          id: "asset_1",
+          image_url: "http://localhost:9000/static/talaro-full.webp",
+          thumbnail_url: "http://localhost:9000/static/talaro-card.webp",
+          image_file_key: "talaro-full.webp",
+          thumbnail_file_key: "talaro-card.webp",
+          mime_type: "image/webp",
+          bytes: 1000,
+          thumbnail_bytes: 300,
+          width: 2000,
+          height: 1200,
+        },
+      ]),
     }
     const container = {
       resolve: jest.fn((key: string) =>
@@ -111,6 +122,8 @@ describe("image mirroring", () => {
         deduplicated: false,
         width: 2000,
         height: 1200,
+        bytes: 1000,
+        thumbnail_bytes: 300,
       })
     )
     expect(result.bytes).toBeLessThan(bytes.byteLength)
@@ -180,5 +193,67 @@ describe("image mirroring", () => {
     await expect(
       mirrorRemoteImage({} as any, "https://example.com/page.html")
     ).rejects.toThrow("not a supported")
+  })
+
+  test("reuses a concurrently created asset and removes duplicate uploads", async () => {
+    const bytes = await sampleImage()
+    global.fetch = jest.fn().mockResolvedValue(imageResponse(bytes)) as any
+    const existing = {
+      id: "existing_asset",
+      image_url: "http://localhost:9000/static/existing.webp",
+      thumbnail_url: "http://localhost:9000/static/existing-card.webp",
+      image_file_key: "existing.webp",
+      thumbnail_file_key: "existing-card.webp",
+      mime_type: "image/webp",
+      bytes: 1234,
+      thumbnail_bytes: 456,
+      width: 2000,
+      height: 1200,
+    }
+    const service = {
+      listImageAssets: jest
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([existing]),
+      createImageAssets: jest
+        .fn()
+        .mockRejectedValue(new Error("unique constraint")),
+    }
+    const deleteFiles = jest.fn().mockResolvedValue(undefined)
+    const upload = jest
+      .fn()
+      .mockResolvedValueOnce({
+        key: "duplicate-full.webp",
+        url: "http://localhost:9000/static/duplicate-full.webp",
+      })
+      .mockResolvedValueOnce({
+        key: "duplicate-card.webp",
+        url: "http://localhost:9000/static/duplicate-card.webp",
+      })
+    const container = {
+      resolve: jest.fn((key: string) =>
+        key === "catalog_import"
+          ? service
+          : { getProvider: () => ({ upload, delete: deleteFiles }) }
+      ),
+    }
+
+    const result = await mirrorRemoteImage(
+      container as any,
+      "https://example.com/products/drill.jpg"
+    )
+
+    expect(deleteFiles).toHaveBeenCalledWith([
+      { fileKey: "duplicate-full.webp" },
+      { fileKey: "duplicate-card.webp" },
+    ])
+    expect(result).toEqual(
+      expect.objectContaining({
+        url: existing.image_url,
+        thumbnail_url: existing.thumbnail_url,
+        asset_id: existing.id,
+        deduplicated: true,
+      })
+    )
   })
 })

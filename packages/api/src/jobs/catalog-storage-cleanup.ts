@@ -35,8 +35,10 @@ export async function cleanupCatalogStorage(
   const cutoff = cutoffDate(retentionDays)
   const result = { drafts: 0, sourceRecords: 0, assets: 0 }
 
+  // Imported drafts are provenance for live products and must not be
+  // deleted. Only abandoned seller drafts are safe to remove.
   const drafts = await service.listImportDrafts(
-    { status: ["discarded", "imported"], created_at: { $lte: cutoff } },
+    { status: "discarded", created_at: { $lte: cutoff } },
     { take: BATCH_SIZE }
   )
   for (const draft of drafts || []) {
