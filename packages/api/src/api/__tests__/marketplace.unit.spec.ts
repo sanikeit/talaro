@@ -231,6 +231,21 @@ describe('public catalog', () => {
     await catalog(req, res);
     expect(res.json.mock.calls[0][0].products[0].offers[0]).toEqual(expect.objectContaining({ id: 'offer_1', is_held: true }));
   });
+  test('exposes quick listings with category, attributes and profile WhatsApp', async () => {
+    const item: any = offer();
+    item.metadata = { talaro_listing: true, talaro_category: 'tools-hardware', talaro_attributes: { brand: 'Bosch', power: '600W' }, price_mode: 'on_request', price_amount: null };
+    item.seller.metadata = { whatsapp_phone: '+919876500000' };
+    const { req, res } = context({ [ContainerRegistrationKeys.QUERY]: { graph: jest.fn().mockResolvedValue({ data: [item] }) } });
+    await catalog(req, res);
+    const product = res.json.mock.calls[0][0].products[0];
+    expect(product).toEqual(expect.objectContaining({
+      category: expect.objectContaining({ id: 'tools-hardware' }),
+      attributes: { brand: 'Bosch', power: '600W' },
+      price_mode: 'on_request',
+      price_amount: null,
+    }));
+    expect(product.seller.whatsapp_phone).toBe('+919876500000');
+  });
 });
 
 describe('referral qualification and invite issuance', () => {

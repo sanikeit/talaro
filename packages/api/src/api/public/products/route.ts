@@ -2,6 +2,11 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { applyRateLimit } from "../../../utils/rate-limiter";
 import { SELLER_HOLD_MODULE } from "../../../modules/seller-hold";
+import {
+  availabilityPayload,
+  listAvailabilityByOfferIds,
+} from "../../../utils/availability";
+import { publicListingMetadata } from "../../../utils/listing-catalog";
 
 interface ProductSellerGroup {
   id: string;
@@ -10,6 +15,10 @@ interface ProductSellerGroup {
   description: string | null;
   created_at: string;
   min_price: number;
+  category: { id: string; label: string } | null;
+  attributes: Record<string, string>;
+  price_mode: "fixed" | "negotiable" | "starting_from" | "on_request";
+  price_amount: number | null;
   seller: {
     id: string;
     handle: string;
@@ -23,6 +32,8 @@ interface ProductSellerGroup {
     price: number;
     currency: string;
     stock_status: string;
+    availability_state?: "green" | "yellow" | "red";
+    last_confirmed_at?: string | null;
     is_held?: boolean;
     hold_expires_at?: string | null;
   }>;
@@ -59,7 +70,6 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     offset = 0;
   }
 
-  // Query offers with products, variants, prices, and seller
   const { data: offers } = await query.graph({
     entity: "offer",
     fields: [
@@ -67,12 +77,14 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       "sku",
       "created_at",
       "deleted_at",
+      "metadata",
       "product_id",
       "variant_id",
       "product.id",
       "product.title",
       "product.thumbnail",
       "product.description",
+      "product.metadata",
       "product.status",
       "product.deleted_at",
       "product.created_at",
@@ -87,6 +99,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       "seller.name",
       "seller.handle",
       "seller.phone",
+      "seller.metadata",
       "seller.status",
       "seller.deleted_at",
       "seller.address.*",
@@ -96,7 +109,6 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     },
   });
 
-  // Filter offers
   const matchingOffers = (offers || []).filter((offer: any) => {
     if (!offer || offer.deleted_at) return false;
 
@@ -106,7 +118,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     const product = offer.product;
-    if (!product || product.deleted_at) {
+    if (!product || product.deleted_at || product.status !== "published") {
       return false;
     }
 
@@ -143,7 +155,6 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     return true;
   });
 
-  // Group matched offers by product.id and seller.id
   const groupMap = new Map<string, ProductSellerGroup>();
 
   for (const offer of matchingOffers) {
@@ -151,7 +162,9 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     const seller = offer.seller;
     if (!prod || !seller) continue;
 
-    // Filter to INR-only prices
+    const metadata = publicListingMetadata(
+      offer.metadata ?? prod.metadata ?? {}
+    );
     const inrPrices = Array.isArray(offer.prices)
       ? offer.prices.filter(
           (p: any) =>
@@ -162,15 +175,17 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
         )
       : [];
 
-    // Exclude offer if it has no INR price
-    if (inrPrices.length === 0) {
+    // Legacy offers without an INR price are not sellable public listings.
+    // Price-on-request is allowed only when explicitly set on a quick listing.
+    const isExplicitOnRequest = metadata.price_mode === "on_request" &&
+      Boolean(offer.metadata?.talaro_listing)
+    if (!isExplicitOnRequest && inrPrices.length === 0) {
       continue;
     }
 
     inrPrices.sort((a: any, b: any) => a.amount - b.amount);
-    const offerPrice = inrPrices[0]?.amount ?? 0;
+    const offerPrice = inrPrices[0]?.amount ?? metadata.price_amount ?? 0;
     const offerCurrency = "inr";
-
     const key = `${prod.id}::${seller.id}`;
 
     let group = groupMap.get(key);
@@ -184,40 +199,42 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
           ? new Date(prod.created_at).toISOString()
           : new Date(offer.created_at).toISOString(),
         min_price: Infinity,
+        category: metadata.category,
+        attributes: metadata.attributes,
+        price_mode: metadata.price_mode,
+        price_amount: metadata.price_amount,
         seller: {
           id: seller.id,
           handle: seller.handle,
           name: seller.name,
           city: seller.address?.city || null,
           phone: seller.phone || null,
-          whatsapp_phone: seller.phone || null,
+          whatsapp_phone: String(
+            seller.metadata?.whatsapp_phone || seller.phone || ""
+          ) || null,
         },
         offers: [],
       };
       groupMap.set(key, group);
     }
 
-    if (offerPrice < group.min_price) {
-      group.min_price = offerPrice;
+    const currentGroup = groupMap.get(key)!;
+    if (offerPrice < currentGroup.min_price) {
+      currentGroup.min_price = offerPrice;
     }
 
-    // TODO: wire to inventory_level.available_quantity when inventory checks ship.
-    const stockStatus = "unknown";
-
-    group.offers.push({
+    currentGroup.offers.push({
       id: offer.id,
       price: offerPrice,
       currency: offerCurrency,
-      stock_status: stockStatus,
+      stock_status: "unknown",
     });
   }
 
-  // Filter to only groups with at least one INR offer
   const allGroups = Array.from(groupMap.values()).filter(
     (g) => g.offers.length > 0
   );
 
-  // Sort by min_price ASC, then created_at DESC
   allGroups.sort((a, b) => {
     const priceA = a.min_price === Infinity ? 0 : a.min_price;
     const priceB = b.min_price === Infinity ? 0 : b.min_price;
@@ -230,7 +247,6 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   const totalCount = allGroups.length;
   const pagedGroups = allGroups.slice(offset, offset + limit);
 
-  // Batch-fetch active confirmed holds for all offers in the page
   const pageOfferIds = pagedGroups.flatMap((g) => g.offers.map((o) => o.id));
   const activeHoldMap = new Map<string, { expires_at: string }>();
 
@@ -251,11 +267,19 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     } catch (_e) {}
   }
 
+  const availabilityMap = await listAvailabilityByOfferIds(
+    req.scope,
+    pageOfferIds
+  );
+
   const products = pagedGroups.map((g) => {
     const enrichedOffers = g.offers.map((o) => {
       const holdInfo = activeHoldMap.get(o.id);
+      const availability = availabilityPayload(availabilityMap.get(o.id));
       return {
         ...o,
+        availability_state: availability.state,
+        last_confirmed_at: availability.last_confirmed_at,
         is_held: Boolean(holdInfo),
         hold_expires_at: holdInfo ? holdInfo.expires_at : null,
       };
@@ -268,6 +292,10 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       title: g.title,
       thumbnail: g.thumbnail,
       description: g.description,
+      category: g.category,
+      attributes: g.attributes,
+      price_mode: g.price_mode,
+      price_amount: g.price_amount,
       seller: g.seller,
       offers: enrichedOffers,
       matched_offer_count: enrichedOffers.length,

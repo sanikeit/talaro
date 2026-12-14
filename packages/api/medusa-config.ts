@@ -79,5 +79,14 @@ module.exports = withMercur({
     {
       resolve: './src/modules/seller-hold',
     },
+    {
+      resolve: './src/modules/availability',
+    },
+    {
+      resolve: './src/modules/catalog-import',
+    },
+    {
+      resolve: './src/modules/listing-moderation',
+    },
   ],
 })

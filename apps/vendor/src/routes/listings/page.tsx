@@ -1,0 +1,387 @@
+/* eslint-disable react-refresh/only-export-components */
+import { useMemo, useState } from "react"
+import { useLoaderData, useRevalidator } from "react-router-dom"
+import { getAuthHeaders } from "@mercurjs/vendor"
+
+export const config = { label: "Quick listing", rank: 20 }
+export const handle = { breadcrumb: "Quick listing" }
+
+type AttributeKey = string
+type Category = {
+  id: string
+  label: string
+  attributes: AttributeKey[]
+}
+type TemplatesResponse = {
+  categories: Category[]
+  attributes: Record<string, string>
+}
+type Draft = {
+  id: string
+  title: string
+  category_id: string
+  description?: string | null
+  image_url?: string | null
+  attributes?: Record<string, string>
+  price_mode?: string
+  price_amount?: number | null
+  source_url?: string
+  source_price_text?: string | null
+  warnings?: string[]
+}
+type ImportResponse = {
+  draft: Draft
+  extractor: string
+  message?: string
+}
+
+
+declare const __BACKEND_URL__: string
+
+async function api(path: string, init?: RequestInit) {
+  return fetch(`${__BACKEND_URL__}${path}`, {
+    ...init,
+    credentials: "omit",
+    headers: {
+      ...(init?.headers || {}),
+      ...(await getAuthHeaders()),
+    },
+  })
+}
+
+export async function loader(): Promise<TemplatesResponse> {
+  const response = await api("/vendor/listings/templates")
+  if (!response.ok) throw new Error("Unable to load listing fields")
+  return response.json()
+}
+
+const PRICE_MODES = [
+  { value: "fixed", label: "Fixed price" },
+  { value: "negotiable", label: "Negotiable" },
+  { value: "starting_from", label: "Starting from" },
+  { value: "on_request", label: "Price on request" },
+]
+
+export default function QuickListingPage() {
+  const { categories, attributes: attributeLabels } =
+    useLoaderData() as TemplatesResponse
+  const revalidator = useRevalidator()
+  const [categoryId, setCategoryId] = useState("general")
+  const [title, setTitle] = useState("")
+  const [description, setDescription] = useState("")
+  const [imageUrl, setImageUrl] = useState("")
+  const [priceMode, setPriceMode] = useState("on_request")
+  const [priceAmount, setPriceAmount] = useState("")
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const [importUrl, setImportUrl] = useState("")
+  const [importing, setImporting] = useState(false)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [extractor, setExtractor] = useState<string | null>(null)
+
+  const category = useMemo(
+    () => categories.find((item) => item.id === categoryId) ?? categories[0],
+    [categories, categoryId]
+  )
+
+  const applyDraft = (imported: Draft) => {
+    setDraft(imported)
+    setTitle(imported.title || "")
+    setDescription(imported.description || "")
+    setImageUrl(imported.image_url || "")
+    setCategoryId(imported.category_id || "general")
+    setValues(imported.attributes || {})
+    setPriceMode(imported.price_mode || "on_request")
+    setPriceAmount(
+      imported.price_amount === null || imported.price_amount === undefined
+        ? ""
+        : String(imported.price_amount)
+    )
+    setMessage(
+      "Draft imported. Review the fields, confirm price and availability, then save."
+    )
+    setError(null)
+  }
+
+  const importFromLink = async () => {
+    setImporting(true)
+    setError(null)
+    setMessage(null)
+    try {
+      const response = await api("/vendor/listings/import-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: importUrl }),
+      })
+      const data = (await response.json()) as ImportResponse
+      if (!response.ok) {
+        throw new Error(data.message || "Could not import this product URL")
+      }
+      applyDraft(data.draft)
+      setExtractor(data.extractor)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not import product")
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setSaving(true)
+    setError(null)
+    setMessage(null)
+    try {
+      const payload = {
+        title,
+        category_id: categoryId,
+        description,
+        image_url: imageUrl,
+        attributes: values,
+        price_mode: priceMode,
+        price_amount: priceAmount,
+      }
+      const response = draft
+        ? await api(`/vendor/listings/import-drafts/${draft.id}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+        : await api("/vendor/listings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.message || "Could not save listing")
+      setMessage("Listing created. Add another one below.")
+      setTitle("")
+      setDescription("")
+      setImageUrl("")
+      setValues({})
+      setPriceAmount("")
+      setPriceMode("on_request")
+      setDraft(null)
+      setExtractor(null)
+      setImportUrl("")
+      revalidator.revalidate()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save listing")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const discardDraft = async () => {
+    if (!draft) return
+    try {
+      await api(`/vendor/listings/import-drafts/${draft.id}`, {
+        method: "DELETE",
+      })
+    } finally {
+      setDraft(null)
+      setExtractor(null)
+      setImportUrl("")
+      setMessage("Import discarded.")
+    }
+  }
+
+  return (
+    <div className="p-6">
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold">Add a product</h1>
+        <p className="mt-1 max-w-2xl text-sm text-ui-fg-subtle">
+          Start with a product link, or fill the basics manually. Imported data
+          is only a draft—review it before publishing. Scraped prices and stock
+          are not owner-confirmed availability.
+        </p>
+      </div>
+
+      {error && (
+        <div className="mb-4 rounded-md border border-ui-border-error p-3 text-sm text-ui-fg-error">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div className="mb-4 rounded-md border border-ui-border-success p-3 text-sm">
+          {message}
+        </div>
+      )}
+
+      <div className="mb-6 max-w-3xl rounded-lg border border-dashed p-4">
+        <h2 className="text-sm font-semibold">Import from a product link</h2>
+        <p className="mb-3 mt-1 text-xs text-ui-fg-subtle">
+          We extract title, image, category and useful specifications. You must
+          confirm the final details before saving.
+        </p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="url"
+            value={importUrl}
+            onChange={(event) => setImportUrl(event.target.value)}
+            className="min-h-10 flex-1 rounded-md border bg-ui-bg-field px-3 text-sm"
+            placeholder="https://supplier.example/product"
+          />
+          <button
+            type="button"
+            onClick={() => void importFromLink()}
+            disabled={importing || !importUrl.trim()}
+            className="min-h-10 rounded-md border bg-ui-bg-base px-4 text-sm font-medium hover:bg-ui-bg-base-hover disabled:opacity-50"
+          >
+            {importing ? "Importing…" : "Import"}
+          </button>
+        </div>
+        {draft && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ui-fg-subtle">
+            <span>
+              Draft from {new URL(draft.source_url || "https://example.com").hostname}
+              {extractor ? ` · ${extractor}` : ""}
+            </span>
+            <button
+              type="button"
+              onClick={() => void discardDraft()}
+              className="underline hover:text-ui-fg-base"
+            >
+              Discard draft
+            </button>
+          </div>
+        )}
+        {draft?.warnings?.length ? (
+          <ul className="mt-2 list-disc pl-5 text-xs text-ui-fg-subtle">
+            {draft.warnings.map((warning, index) => (
+              <li key={`${warning}-${index}`}>{warning}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+
+      <form onSubmit={submit} className="max-w-3xl space-y-5">
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Product name *</span>
+            <input
+              required
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+              placeholder="e.g. Bosch GSB 600 drill"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Category *</span>
+            <select
+              required
+              value={categoryId}
+              onChange={(event) => {
+                setCategoryId(event.target.value)
+                setValues({})
+              }}
+              className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+            >
+              {categories.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">Photo URL</span>
+          <input
+            type="url"
+            value={imageUrl}
+            onChange={(event) => setImageUrl(event.target.value)}
+            className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+            placeholder="https://…"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">Short description</span>
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            className="min-h-24 rounded-md border bg-ui-bg-field px-3 py-2"
+            placeholder="What should a buyer know before visiting?"
+          />
+        </label>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Price type</span>
+            <select
+              value={priceMode}
+              onChange={(event) => setPriceMode(event.target.value)}
+              className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+            >
+              {PRICE_MODES.map((mode) => (
+                <option key={mode.value} value={mode.value}>
+                  {mode.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {priceMode !== "on_request" && (
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">Price (INR)</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={priceAmount}
+                onChange={(event) => setPriceAmount(event.target.value)}
+                className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+                placeholder="e.g. 2499"
+              />
+            </label>
+          )}
+        </div>
+
+        {category.attributes.length > 0 && (
+          <fieldset className="rounded-lg border p-4">
+            <legend className="px-1 text-sm font-medium">
+              {category.label} details
+            </legend>
+            <p className="mb-4 text-xs text-ui-fg-subtle">
+              Fill only what helps a buyer identify the right item. Everything
+              here is optional.
+            </p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {category.attributes.map((key) => (
+                <label key={key} className="flex flex-col gap-1.5 text-sm">
+                  <span>{attributeLabels[key] || key}</span>
+                  <input
+                    value={values[key] || ""}
+                    onChange={(event) =>
+                      setValues((current) => ({
+                        ...current,
+                        [key]: event.target.value,
+                      }))
+                    }
+                    className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+                    placeholder="Optional"
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="min-h-10 rounded-md bg-ui-button-inverted px-5 text-sm font-medium text-ui-fg-on-inverted disabled:opacity-50"
+        >
+          {saving ? "Saving…" : draft ? "Approve & save listing" : "Save listing"}
+        </button>
+      </form>
+    </div>
+  )
+}

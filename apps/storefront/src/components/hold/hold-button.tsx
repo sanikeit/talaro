@@ -44,6 +44,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
       <button
         type="button"
         onClick={() => setModalOpen(true)}
+        disabled={!offerId}
         className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-utility border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-component-primary-hover transition-colors"
       >
         <Clock size={13} aria-hidden="true" className="text-accent-text" />

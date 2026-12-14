@@ -3,12 +3,25 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { buildProductEnquiryLink } from "@/lib/whatsapp";
 import { HoldButton } from "@/components/hold/hold-button";
 import { ResilientImage } from "@/components/common/ResilientImage";
+import {
+  AvailabilityBadge,
+  AvailabilityReportButton,
+} from "@/components/common/availability-badge";
+import {
+  formatListingPrice,
+  ListingAttributes,
+  type PriceMode,
+} from "@/components/common/listing-display";
 
 export interface SearchProduct {
   id: string;
   title: string;
   thumbnail: string | null;
   description: string | null;
+  category?: { id: string; label: string } | null;
+  attributes?: Record<string, string>;
+  price_mode?: PriceMode;
+  price_amount?: number | null;
   is_held?: boolean;
   seller: {
     id: string;
@@ -23,6 +36,8 @@ export interface SearchProduct {
     price: number;
     currency: string;
     stock_status: string;
+    availability_state?: "green" | "yellow" | "red";
+    last_confirmed_at?: string | null;
     is_held?: boolean;
   }>;
 }
@@ -38,22 +53,13 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
     ? buildProductEnquiryLink(phone, product.title, seller.name)
     : null;
 
-  const prices = (product.offers || [])
-    .map((o) => o.price)
-    .filter((p) => typeof p === "number" && !isNaN(p));
-
-  const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
-  let priceDisplay: string;
-  if (prices.length > 0) {
-    const maxPrice = Math.max(...prices);
-    if (minPrice === maxPrice) {
-      priceDisplay = `₹${minPrice.toLocaleString("en-IN")}`;
-    } else {
-      priceDisplay = `₹${minPrice.toLocaleString("en-IN")} – ₹${maxPrice.toLocaleString("en-IN")}`;
-    }
-  } else {
-    priceDisplay = "Price on request";
-  }
+  const primaryOffer = product.offers?.[0];
+  const canHold = Boolean(primaryOffer?.id);
+  const priceDisplay = formatListingPrice(
+    product.price_amount ?? primaryOffer?.price ?? null,
+    product.price_mode || "on_request"
+  );
+  const minPrice = primaryOffer?.price ?? 0;
 
   return (
     <article className="talaro-card talaro-card-interactive group overflow-hidden flex flex-col justify-between">
@@ -70,11 +76,17 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
               </div>
             }
           />
-          {product.is_held && (
-            <span className="absolute top-3 left-3 z-10 rounded-pill bg-stale-bg px-2.5 py-1 text-[11px] font-semibold text-stale border border-warning/30">
-              On Hold (24h)
-            </span>
-          )}
+          <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
+            {product.is_held && (
+              <span className="rounded-pill bg-stale-bg px-2.5 py-1 text-[11px] font-semibold text-stale border border-warning/30">
+                On Hold (24h)
+              </span>
+            )}
+            <AvailabilityBadge
+              state={primaryOffer?.availability_state}
+              lastConfirmedAt={primaryOffer?.last_confirmed_at}
+            />
+          </div>
         </div>
 
         <div className="p-4 pb-3">
@@ -84,6 +96,8 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
           >
             {product.title}
           </h3>
+
+          <ListingAttributes attributes={product.attributes} />
 
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-lg font-bold text-price tabular-nums tracking-tight">
@@ -129,15 +143,20 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
           </LocalizedClientLink>
         )}
 
-        <HoldButton
-          offerId={product.offers?.[0]?.id || product.id}
-          productTitle={product.title}
-          productThumbnail={product.thumbnail}
-          price={minPrice}
-          sellerName={seller.name}
-          sellerCity={seller.city}
-          isHeld={product.is_held}
-        />
+        <div className="flex flex-col items-end gap-1">
+          <HoldButton
+            offerId={primaryOffer?.id || ""}
+            productTitle={product.title}
+            productThumbnail={product.thumbnail}
+            price={product.price_amount ?? minPrice}
+            sellerName={seller.name}
+            sellerCity={seller.city}
+            isHeld={!canHold || product.is_held}
+          />
+          {primaryOffer?.id && (
+            <AvailabilityReportButton offerId={primaryOffer.id} />
+          )}
+        </div>
       </div>
     </article>
   );

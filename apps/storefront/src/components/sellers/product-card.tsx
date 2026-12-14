@@ -2,6 +2,15 @@ import { Image as ImageIcon, MessageCircle } from "lucide-react";
 import { buildProductEnquiryLink } from "@/lib/whatsapp";
 import { HoldButton } from "@/components/hold/hold-button";
 import { ResilientImage } from "@/components/common/ResilientImage";
+import {
+  AvailabilityBadge,
+  AvailabilityReportButton,
+} from "@/components/common/availability-badge";
+import {
+  formatListingPrice,
+  ListingAttributes,
+  type PriceMode,
+} from "@/components/common/listing-display";
 
 export interface ProductItem {
   id: string;
@@ -12,7 +21,18 @@ export interface ProductItem {
   min_price: number;
   max_price: number;
   currency: string;
-  offers?: Array<{ id: string; price: number; currency: string; is_held?: boolean }>;
+  category?: { id: string; label: string } | null;
+  attributes?: Record<string, string>;
+  price_mode?: PriceMode;
+  price_amount?: number | null;
+  offers?: Array<{
+    id: string;
+    price: number;
+    currency: string;
+    availability_state?: "green" | "yellow" | "red";
+    last_confirmed_at?: string | null;
+    is_held?: boolean;
+  }>;
   is_held?: boolean;
 }
 
@@ -33,23 +53,17 @@ export function ProductCard({ product, seller }: ProductCardProps) {
     ? buildProductEnquiryLink(phone, product.title, seller.name)
     : null;
 
-  let priceDisplay: string;
-  if (product.min_price && product.max_price) {
-    if (product.min_price === product.max_price) {
-      priceDisplay = `₹${product.min_price.toLocaleString("en-IN")}`;
-    } else {
-      priceDisplay = `₹${product.min_price.toLocaleString("en-IN")} – ₹${product.max_price.toLocaleString("en-IN")}`;
-    }
-  } else if (product.min_price && product.min_price > 0) {
-    priceDisplay = `₹${product.min_price.toLocaleString("en-IN")}`;
-  } else {
-    priceDisplay = "Price on request";
-  }
+  const priceDisplay = formatListingPrice(
+    product.price_amount ?? product.offers?.[0]?.price ?? null,
+    product.price_mode || "on_request"
+  );
 
   const variantsLabel =
     product.variants_count === 1
       ? "Single item"
       : `${product.variants_count} variants`;
+  const primaryOffer = product.offers?.[0];
+  const canHold = Boolean(primaryOffer?.id);
 
   return (
     <article className="talaro-card talaro-card-interactive group overflow-hidden flex flex-col justify-between">
@@ -66,11 +80,17 @@ export function ProductCard({ product, seller }: ProductCardProps) {
               </div>
             }
           />
-          {product.is_held && (
-            <span className="absolute top-3 left-3 z-10 rounded-pill bg-stale-bg px-2.5 py-1 text-[11px] font-semibold text-stale border border-warning/30">
-              On Hold (24h)
-            </span>
-          )}
+          <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
+            {product.is_held && (
+              <span className="rounded-pill bg-stale-bg px-2.5 py-1 text-[11px] font-semibold text-stale border border-warning/30">
+                On Hold (24h)
+              </span>
+            )}
+            <AvailabilityBadge
+              state={primaryOffer?.availability_state}
+              lastConfirmedAt={primaryOffer?.last_confirmed_at}
+            />
+          </div>
         </div>
 
         <div className="p-4 pb-3">
@@ -87,11 +107,17 @@ export function ProductCard({ product, seller }: ProductCardProps) {
             </span>
           </div>
 
+          <ListingAttributes attributes={product.attributes} />
+
           <div className="mt-2.5 flex items-center gap-2 flex-wrap text-xs text-ink-secondary">
             <span className="rounded-pill border border-border bg-component-primary px-2.5 py-0.5 font-medium">
               {variantsLabel}
             </span>
-            <span>In store inventory</span>
+            <span>
+              {primaryOffer?.availability_state === "green"
+                ? "Owner-confirmed availability"
+                : "Availability may have changed"}
+            </span>
           </div>
         </div>
       </div>
@@ -113,14 +139,19 @@ export function ProductCard({ product, seller }: ProductCardProps) {
           </span>
         )}
 
-        <HoldButton
-          offerId={product.offers?.[0]?.id || product.id}
-          productTitle={product.title}
-          productThumbnail={product.thumbnail}
-          price={product.min_price || 0}
-          sellerName={seller.name}
-          isHeld={product.is_held}
-        />
+        <div className="flex flex-col items-end gap-1">
+          <HoldButton
+            offerId={primaryOffer?.id || ""}
+            productTitle={product.title}
+            productThumbnail={product.thumbnail}
+            price={product.price_amount ?? product.min_price ?? 0}
+            sellerName={seller.name}
+            isHeld={!canHold || product.is_held}
+          />
+          {primaryOffer?.id && (
+            <AvailabilityReportButton offerId={primaryOffer.id} />
+          )}
+        </div>
       </div>
     </article>
   );
