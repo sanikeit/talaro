@@ -110,11 +110,58 @@ export default function QuickListingPage() {
   const [importing, setImporting] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [extractor, setExtractor] = useState<string | null>(null)
+  const [capturing, setCapturing] = useState(false)
+  const [capture, setCapture] = useState<string | null>(null)
+  const [captureError, setCaptureError] = useState<string | null>(null)
 
   const category = useMemo(
     () => categories.find((item) => item.id === categoryId) ?? categories[0],
     [categories, categoryId]
   )
+  const sourceUrl = cleanProductUrl(importUrl)
+
+  const captureSourcePage = async () => {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      setCaptureError("Screen capture is not supported in this browser. Upload a screenshot instead.")
+      return
+    }
+    setCapturing(true)
+    setCaptureError(null)
+    let stream: MediaStream | null = null
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 1, max: 1 } },
+        audio: false,
+      })
+      const video = document.createElement("video")
+      video.srcObject = stream
+      video.muted = true
+      video.playsInline = true
+      await video.play()
+
+      const width = video.videoWidth
+      const height = video.videoHeight
+      if (!width || !height) throw new Error("Could not read the selected screen.")
+      const scale = Math.min(1, 1600 / width)
+      const canvas = document.createElement("canvas")
+      canvas.width = Math.round(width * scale)
+      canvas.height = Math.round(height * scale)
+      const context = canvas.getContext("2d")
+      if (!context) throw new Error("Could not capture the selected screen.")
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
+      setCapture(canvas.toDataURL("image/jpeg", 0.85))
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Screen capture was cancelled."
+      setCaptureError(
+        message === "Permission denied" || message === "NotAllowedError"
+          ? "Screen capture was cancelled."
+          : message
+      )
+    } finally {
+      stream?.getTracks().forEach((track) => track.stop())
+      setCapturing(false)
+    }
+  }
 
   const applyDraft = (imported: Draft) => {
     setDraft(imported)
@@ -298,6 +345,46 @@ export default function QuickListingPage() {
           </ul>
         ) : null}
       </Container>
+
+      {sourceUrl && !draft ? (
+        <Container className="mb-6 divide-y p-0">
+          <div className="px-6 py-4">
+            <Heading level="h2">Capture product details</Heading>
+            <Text size="small" className="mt-1 text-ui-fg-subtle">
+              Open the source page, complete any verification there, then capture the visible product details as a reference while filling this form.
+            </Text>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 px-6 py-4">
+            <Button asChild type="button" variant="secondary">
+              <a href={sourceUrl} target="_blank" rel="noreferrer">
+                Open source page
+              </a>
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => void captureSourcePage()} isLoading={capturing}>
+              Capture screen
+            </Button>
+            <Text size="small" className="text-ui-fg-subtle">
+              Your browser asks you to choose the tab or window. The capture stays on this device and is not published.
+            </Text>
+          </div>
+          {captureError ? (
+            <Alert variant="error" className="mx-6 my-4">
+              {captureError}
+            </Alert>
+          ) : null}
+          {capture ? (
+            <div className="px-6 py-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <Text size="small" weight="plus">Captured reference</Text>
+                <Button type="button" variant="transparent" size="small" onClick={() => setCapture(null)}>
+                  Remove
+                </Button>
+              </div>
+              <img src={capture} alt="Captured product reference" className="max-h-96 rounded border object-contain" />
+            </div>
+          ) : null}
+        </Container>
+      ) : null}
 
       <form onSubmit={submit}>
         <Container className="divide-y p-0">
