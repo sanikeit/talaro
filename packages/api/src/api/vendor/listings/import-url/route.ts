@@ -17,7 +17,10 @@ export const POST = async (
       res.status(400).json({ message: "Product URL is required." })
       return
     }
-    const result = await importListingFromUrl(req.scope, sellerId, raw)
+    // Some clients serialize copied URLs as `https\://...`. Normalize that
+    // representation before the shared URL safety checks run.
+    const normalized = raw.replace(/^(https?):\\+\/+?/i, "$1://")
+    const result = await importListingFromUrl(req.scope, sellerId, normalized)
     res.status(201).json(result)
   } catch (err) {
     res.status(400).json({
