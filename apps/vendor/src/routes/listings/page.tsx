@@ -189,9 +189,13 @@ export default function QuickListingPage() {
       return
     }
     if (isAmazonProductUrl(url)) {
-      setError(
-        "Amazon blocks automatic product imports. Add the product details manually below."
-      )
+      // This call happens directly from the seller's click, so browsers allow
+      // the new tab without treating it as an unsolicited popup. We cannot
+      // read the page, but the seller can complete any verification there and
+      // return to use the explicit screen-capture picker.
+      window.open(url, "_blank", "noopener,noreferrer")
+      setError(null)
+      setMessage("The product page opened in a new tab. Return here and capture it when you are ready.")
       return
     }
     setImporting(true)
