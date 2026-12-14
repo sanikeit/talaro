@@ -28,7 +28,12 @@ export const GET = async (
     filters: { seller_id: sellerId, deleted_at: null },
   })
 
-  const listings = (offers || []).map((offer: any) => {
+  // Mercur's demo seed creates generic marketplace offers for development.
+  // They are not Talaro connector listings and must not appear in a seller's
+  // live catalog, where they would imply that the seller can publish them.
+  const listings = (offers || [])
+    .filter((offer: any) => offer?.metadata?.talaro_listing === true)
+    .map((offer: any) => {
     const metadata = publicListingMetadata(offer.metadata)
     const displayPrice =
       metadata.price_mode === "on_request"
@@ -49,7 +54,7 @@ export const GET = async (
       price_amount: metadata.price_amount,
       display_price_amount: displayPrice,
     }
-  })
+    })
 
   res.json({ listings })
 }

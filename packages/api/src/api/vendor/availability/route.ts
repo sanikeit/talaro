@@ -11,18 +11,30 @@ export const GET = async (
   const sellerId = await holdSellerContext(req)
   const service = req.scope.resolve(AVAILABILITY_MODULE) as any
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const [{ data: offers }, rows] = await Promise.all([
+  const [{ data: offers }, availabilityResult] = await Promise.all([
     query.graph({
       entity: "offer",
-      fields: ["id", "sku", "product.title"],
+      fields: ["id", "sku", "metadata", "product.title"],
       filters: { seller_id: sellerId, deleted_at: null },
     }),
-    service.listOfferAvailabilities({ seller_id: sellerId }),
+    // A deployment that is starting before its module migration completes
+    // should still let a seller see their catalog. The listing is shown as
+    // unconfirmed until the availability table becomes available.
+    service
+      .listOfferAvailabilities({ seller_id: sellerId })
+      .catch((error: unknown) => {
+        console.error("[vendor availability] Could not load availability records:", error)
+        return []
+      }),
   ])
+  const rows = availabilityResult || []
+  const talaroOffers = (offers || []).filter(
+    (offer: any) => offer?.metadata?.talaro_listing === true
+  )
   const byOffer = new Map<string, any>((rows || []).map((row: any) => [row.offer_id, row]))
   const now = new Date()
   res.json({
-    availability: (offers || []).map((offer: any) => {
+    availability: talaroOffers.map((offer: any) => {
       const row = byOffer.get(offer.id)
       const payload = row
         ? availabilityPayload(row, now)
