@@ -1,17 +1,31 @@
+import { createHash } from "node:crypto"
 import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import { Modules } from "@medusajs/framework/utils"
+import sharp from "sharp"
+import { CATALOG_IMPORT_MODULE } from "../modules/catalog-import"
 import { normalizeImportUrl } from "./listing-scraper"
 
 const MAX_IMAGE_BYTES = 5_000_000
 const IMAGE_TIMEOUT_MS = 12_000
 const MAX_REDIRECTS = 3
+const FULL_MAX_EDGE = 1600
+const THUMB_MAX_EDGE = 480
+const FULL_QUALITY = 82
+const THUMB_QUALITY = 72
 
 export type MirroredImage = {
   url: string
+  thumbnail_url: string
   filename: string
   mimeType: string
   bytes: number
+  thumbnail_bytes: number
+  content_hash: string
+  asset_id: string
+  width: number | null
+  height: number | null
+  deduplicated: boolean
 }
 
 function isPrivateIpv4(ip: string): boolean {
@@ -64,19 +78,6 @@ async function assertPublicImageHost(hostname: string): Promise<void> {
   ) {
     throw new Error("Image URL resolves to a private or local address.")
   }
-}
-
-function safeFilename(rawUrl: string, mimeType: string): string {
-  const extension = mimeType === "image/png" ? "png" : "jpg"
-  const base = (() => {
-    try {
-      const name = new URL(rawUrl).pathname.split("/").pop() || "product"
-      return name.replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]+/gi, "-")
-    } catch {
-      return "product"
-    }
-  })()
-  return `${base.slice(0, 80) || "product"}.${extension}`
 }
 
 async function downloadImage(rawUrl: string): Promise<{
@@ -148,37 +149,154 @@ async function downloadImage(rawUrl: string): Promise<{
   throw new Error("Could not download image.")
 }
 
-/**
- * Downloads an approved listing image into Talaro file storage. This keeps
- * published listings independent of the source site and avoids hotlinking.
- */
-export async function mirrorRemoteImage(
-  container: any,
-  rawUrl: string
-): Promise<MirroredImage> {
-  const { buffer, mimeType } = await downloadImage(rawUrl)
+async function optimizeImage(buffer: Buffer) {
+  const source = sharp(buffer, { failOn: "error" }).rotate()
+  const metadata = await source.metadata()
+  const image = await source
+    .clone()
+    .resize({
+      width: FULL_MAX_EDGE,
+      height: FULL_MAX_EDGE,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: FULL_QUALITY, effort: 4 })
+    .toBuffer()
+  const thumbnail = await source
+    .clone()
+    .resize({
+      width: THUMB_MAX_EDGE,
+      height: THUMB_MAX_EDGE,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: THUMB_QUALITY, effort: 4 })
+    .toBuffer()
+  return {
+    image,
+    thumbnail,
+    width: metadata.width ?? null,
+    height: metadata.height ?? null,
+  }
+}
+
+function fileProvider(container: any) {
   const fileModule = container.resolve(Modules.FILE) as any
   const provider =
     typeof fileModule?.getProvider === "function"
       ? fileModule.getProvider()
       : fileModule
-  if (!provider?.upload) {
-    throw new Error("Talaro file storage is not configured.")
+  if (!provider?.upload) throw new Error("Talaro file storage is not configured.")
+  return provider
+}
+
+/**
+ * Downloads an approved image once, creates compressed WebP full/card
+ * versions, and reuses the existing asset when the same bytes are imported
+ * again. The source URL is only provenance; published pages use Talaro URLs.
+ */
+export async function mirrorRemoteImage(
+  container: any,
+  rawUrl: string
+): Promise<MirroredImage> {
+  const { buffer } = await downloadImage(rawUrl)
+  const contentHash = createHash("sha256").update(buffer).digest("hex")
+  const service = container.resolve(CATALOG_IMPORT_MODULE) as any
+
+  const [existing] = await service.listImageAssets({ content_hash: contentHash })
+  if (existing) {
+    return {
+      url: existing.image_url,
+      thumbnail_url: existing.thumbnail_url || existing.image_url,
+      filename: existing.image_file_key || "talaro-image.webp",
+      mimeType: existing.mime_type,
+      bytes: Number(existing.bytes),
+      thumbnail_bytes: Number(existing.thumbnail_bytes || 0),
+      content_hash: contentHash,
+      asset_id: existing.id,
+      width: existing.width ?? null,
+      height: existing.height ?? null,
+      deduplicated: true,
+    }
   }
 
-  const filename = safeFilename(rawUrl, mimeType)
-  const file = await provider.upload({
-    filename,
-    mimeType,
-    content: buffer.toString("base64"),
-    access: "public",
-  })
-  if (!file?.url) throw new Error("Talaro could not store the product image.")
+  const optimized = await optimizeImage(buffer)
+  const provider = fileProvider(container)
+  const filename = `talaro-${contentHash.slice(0, 24)}.webp`
+  const thumbnailFilename = `talaro-${contentHash.slice(0, 24)}-card.webp`
+
+  const [image, thumbnail] = await Promise.all([
+    provider.upload({
+      filename,
+      mimeType: "image/webp",
+      content: optimized.image.toString("base64"),
+      access: "public",
+    }),
+    provider.upload({
+      filename: thumbnailFilename,
+      mimeType: "image/webp",
+      content: optimized.thumbnail.toString("base64"),
+      access: "public",
+    }),
+  ])
+  if (!image?.url || !thumbnail?.url) {
+    throw new Error("Talaro could not store the product image.")
+  }
+
+  let asset: any
+  let deduplicated = false
+  try {
+    ;[asset] = await service.createImageAssets([
+      {
+        content_hash: contentHash,
+        source_url: rawUrl,
+        image_url: image.url,
+        thumbnail_url: thumbnail.url,
+        image_file_key: image.key || image.Key || null,
+        thumbnail_file_key: thumbnail.key || thumbnail.Key || null,
+        mime_type: "image/webp",
+        bytes: optimized.image.byteLength,
+        thumbnail_bytes: optimized.thumbnail.byteLength,
+        width: optimized.width,
+        height: optimized.height,
+      },
+    ])
+  } catch (error) {
+    // Another import may have stored the same bytes concurrently. Reuse its
+    // asset and remove our duplicate uploads instead of failing the seller.
+    const [existing] = await service.listImageAssets({
+      content_hash: contentHash,
+    })
+    if (!existing) throw error
+    asset = existing
+    deduplicated = true
+    const provider = fileProvider(container)
+    const duplicateKeys = [image.key || image.Key, thumbnail.key || thumbnail.Key]
+      .filter(Boolean)
+      .filter(
+        (key) =>
+          key !== existing.image_file_key &&
+          key !== existing.thumbnail_file_key
+      )
+    if (duplicateKeys.length && provider?.delete) {
+      await provider.delete(
+        duplicateKeys.map((fileKey: string) => ({ fileKey }))
+      )
+    }
+  }
+
   return {
-    url: file.url,
-    filename,
-    mimeType,
-    bytes: buffer.byteLength,
+    url: asset.image_url,
+    thumbnail_url: asset.thumbnail_url || asset.image_url,
+    filename: asset.image_file_key || filename,
+    mimeType: asset.mime_type,
+    bytes: Number(asset.bytes),
+    thumbnail_bytes: Number(asset.thumbnail_bytes || 0),
+    content_hash: contentHash,
+    asset_id: asset.id,
+    width: asset.width ?? null,
+    height: asset.height ?? null,
+    deduplicated,
   }
 }
 
@@ -186,4 +304,8 @@ export const IMAGE_MIRROR_LIMITS = {
   maxBytes: MAX_IMAGE_BYTES,
   timeoutMs: IMAGE_TIMEOUT_MS,
   redirects: MAX_REDIRECTS,
+  fullMaxEdge: FULL_MAX_EDGE,
+  thumbnailMaxEdge: THUMB_MAX_EDGE,
+  fullQuality: FULL_QUALITY,
+  thumbnailQuality: THUMB_QUALITY,
 }

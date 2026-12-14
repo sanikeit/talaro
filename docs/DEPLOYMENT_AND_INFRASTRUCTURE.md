@@ -78,14 +78,16 @@ In your backend service, switch to the **Settings** tab:
 2. **Root Directory:** Leave empty (uses repo root where `railway.json` and `turbo.json` reside).
 3. **Build Settings:**
    - **Builder:** `NIXPACKS` (or select `DOCKERFILE` if you prefer the Docker build).
-   - **Custom Build Command:** (Optional if `railway.json` is committed, or set explicitly):
+   - **Custom Build Command:** (leave empty; `railway.json` + `nixpacks.toml` own this):
      ```bash
-     bun install && bun run build
+     bun run build
      ```
+   - **Runtime:** Nixpacks installs Bun **1.4.5** and runs `bun install --frozen-lockfile`.
+     The Railway build command must not run `bun install` again.
 4. **Deploy Settings:**
    - **Custom Start Command:**
      ```bash
-     cd packages/api && bun x medusa db:migrate && bun run start
+     export PATH="$HOME/.bun/bin:$PATH" && cd packages/api && bun x medusa db:migrate && bun run start
      ```
    - **Healthcheck Path:** `/health`
    - **Healthcheck Timeout:** `300` seconds
@@ -99,11 +101,20 @@ Under the **Networking** section in Settings:
 #### Step 5: Trigger Deploy
 1. Click **Deploy** or push your latest code to `main`.
 2. Railway will:
-   - Install dependencies with `bun install`.
-   - Run Turborepo build (`turbo run build`).
-   - Run database migrations (`medusa db:migrate`) on startup.
-   - Start Medusa backend with admin (`/seller`), vendor (`/dashboard`), and root hub (`/`).
+   - Install Bun 1.4.5 and dependencies with `bun install --frozen-lockfile`.
+   - Run Turborepo build (`bun run build`).
+   - Run database migrations (`medusa db:migrate`) as the pre-deploy command.
+   - Start Medusa backend with the admin, vendor, and root hub paths.
    - Verify health at `/health`.
+
+Before changing dependencies or deploy configuration, run:
+
+```bash
+bash scripts/verify-deploy-config.sh
+```
+
+This checks the pinned Bun/frozen-install config and verifies that
+`ajv-draft-04` can resolve its `ajv` peer in the installed dependency layout.
 
 ---
 

@@ -167,9 +167,15 @@ export function publicListingMetadata(metadata: any) {
     typeof metadata?.price_amount === "number"
       ? metadata.price_amount
       : null
+  const thumbnail =
+    typeof metadata?.talaro_thumbnail === "string" &&
+    metadata.talaro_thumbnail
+      ? metadata.talaro_thumbnail
+      : null
   return {
     category: categoryTemplate(categoryId),
     attributes,
+    thumbnail,
     price_mode: priceMode,
     price_amount: priceAmount,
   }

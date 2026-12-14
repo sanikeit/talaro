@@ -166,7 +166,15 @@ export async function updateQuickListing(
     throw new Error("Listing not found.")
   }
 
-  const metadata = listingMetadata(input)
+  const existingMetadata =
+    offer.metadata && typeof offer.metadata === "object"
+      ? (offer.metadata as Record<string, unknown>)
+      : {}
+  const metadata = {
+    ...listingMetadata(input),
+    talaro_thumbnail:
+      input.thumbnail_url ?? existingMetadata.talaro_thumbnail ?? null,
+  }
   await updateProductsWorkflow(container).run({
     input: {
       selector: { id: input.product_id },

@@ -12,6 +12,7 @@ interface ProductSellerGroup {
   id: string;
   title: string;
   thumbnail: string | null;
+  image_url: string | null;
   description: string | null;
   created_at: string;
   min_price: number;
@@ -193,7 +194,9 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       group = {
         id: prod.id,
         title: prod.title || "",
-        thumbnail: prod.thumbnail || null,
+        thumbnail:
+          metadata.thumbnail || prod.thumbnail || null,
+        image_url: prod.thumbnail || null,
         description: prod.description || null,
         created_at: prod.created_at
           ? new Date(prod.created_at).toISOString()
@@ -291,6 +294,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       id: g.id,
       title: g.title,
       thumbnail: g.thumbnail,
+      image_url: g.image_url,
       description: g.description,
       category: g.category,
       attributes: g.attributes,

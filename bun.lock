@@ -148,6 +148,7 @@
         "@mercurjs/core": "2.4.1",
         "@mercurjs/types": "2.4.1",
         "http-proxy-middleware": "3.0.7",
+        "sharp": "0.33.5",
       },
       "devDependencies": {
         "@acme/admin": "*",
