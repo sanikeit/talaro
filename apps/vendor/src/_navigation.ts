@@ -6,6 +6,7 @@ export default defineNavigationConfig({
     { id: "payouts", hidden: true },
     { id: "customers", hidden: true },
     { id: "customer-groups", hidden: true },
+    { id: "inventory", hidden: true },
     { id: "promotions", hidden: true },
     { id: "campaigns", hidden: true },
     { id: "price-lists", hidden: true },

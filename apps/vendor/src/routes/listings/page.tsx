@@ -3,8 +3,9 @@ import { useMemo, useState } from "react"
 import { useLoaderData, useRevalidator } from "react-router-dom"
 import { getAuthHeaders } from "@mercurjs/vendor"
 
-export const config = { label: "Quick listing", rank: 20 }
-export const handle = { breadcrumb: "Quick listing" }
+// This route is reached from the Products page's "Add product" action. Keeping
+// it out of the sidebar prevents two competing catalog destinations.
+export const handle = { breadcrumb: "Add product" }
 
 type AttributeKey = string
 type Category = {

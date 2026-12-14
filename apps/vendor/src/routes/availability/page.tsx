@@ -14,11 +14,11 @@ type AvailabilityRow = {
 declare const __BACKEND_URL__: string
 
 export const config = {
-  label: "Availability",
+  label: "Stock confirmation",
   rank: 30,
 }
 
-export const handle = { breadcrumb: "Availability" }
+export const handle = { breadcrumb: "Stock confirmation" }
 
 const labels: Record<AvailabilityRow["state"], string> = {
   green: "Confirmed",
@@ -70,7 +70,7 @@ export default function AvailabilityPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-xl font-semibold">Availability confirmation</h1>
+        <h1 className="text-xl font-semibold">Stock confirmation</h1>
         <p className="mt-1 max-w-2xl text-sm text-ui-fg-subtle">
           Confirm products you still have so buyers can trust your listings.
           Yellow means confirmation is needed; red means availability is unconfirmed.
