@@ -136,6 +136,10 @@ function isLocalHostname(hostname: string): boolean {
   )
 }
 
+function isAmazonHostname(hostname: string): boolean {
+  return /(^|\.)amazon\.[a-z.]+$/i.test(hostname)
+}
+
 export function normalizeImportUrl(raw: unknown): string {
   if (typeof raw !== "string" || !raw.trim()) {
     throw new Error("Product URL is required.")
@@ -195,6 +199,14 @@ export async function crawlProductPage(rawUrl: unknown): Promise<{
     }
 
     if (!response.ok) {
+      if (
+        isAmazonHostname(url.hostname) &&
+        [403, 429, 503].includes(response.status)
+      ) {
+        throw new Error(
+          "Amazon blocks automatic product imports. Add the product details manually."
+        )
+      }
       throw new Error(`Could not fetch product page (HTTP ${response.status}).`)
     }
 

@@ -68,7 +68,11 @@ function cleanProductUrl(value: string): string | null {
   // Product links pasted from JSON, Markdown, or a shell sometimes escape the
   // protocol as `https\://`. Accept that harmless representation, but keep the
   // request strictly limited to public HTTP(S) URLs.
-  const cleaned = value.trim().replace(/^(https?):\\+\/+?/i, "$1://")
+  const markdownLink = value.trim().match(/^\[[^\]]*\]\((https?:\/\/[^\s)]+)\)$/i)
+  const cleaned = (markdownLink?.[1] ?? value)
+    .trim()
+    .replace(/^(https?):\\+\/+?/i, "$1://")
+    .replace(/\\([?&=_])/g, "$1")
   try {
     const url = new URL(cleaned)
     return url.protocol === "https:" || url.protocol === "http:"
@@ -76,6 +80,14 @@ function cleanProductUrl(value: string): string | null {
       : null
   } catch {
     return null
+  }
+}
+
+function isAmazonProductUrl(url: string): boolean {
+  try {
+    return /(^|\.)amazon\.[a-z.]+$/i.test(new URL(url).hostname)
+  } catch {
+    return false
   }
 }
 
@@ -127,6 +139,12 @@ export default function QuickListingPage() {
     const url = cleanProductUrl(importUrl)
     if (!url) {
       setError("Paste a complete product link that starts with https:// or http://.")
+      return
+    }
+    if (isAmazonProductUrl(url)) {
+      setError(
+        "Amazon blocks automatic product imports. Add the product details manually below."
+      )
       return
     }
     setImporting(true)
