@@ -4,8 +4,9 @@
  * sequentially before `medusa start` launches the HTTP server, keeping peak RAM
  * within a 512 MB container ceiling.
  *
- * Opt-in only: requires `AUTO_SEED=true` and `DATABASE_URL`. Exits immediately
- * once "Sole Society" already exists in PostgreSQL.
+ * Demo data is opt-in through `AUTO_SEED=true`. An administrator can be
+ * bootstrapped independently with `SEED_ADMIN_EMAIL` and
+ * `SEED_ADMIN_PASSWORD`, without adding demo marketplace data.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -104,19 +105,18 @@ async function inspectDatabaseState(databaseUrl, adminEmail) {
 }
 
 async function main() {
-  if (process.env.AUTO_SEED !== "true") {
-    return;
-  }
+  const shouldSeedDemoData = process.env.AUTO_SEED === "true";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim() || "";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "";
+  const shouldCheckAdmin = Boolean(adminEmail && adminPassword);
+
+  if (!shouldSeedDemoData && !shouldCheckAdmin) return;
 
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     console.warn("[seed-if-needed] DATABASE_URL is not set; skipping.");
     return;
   }
-
-  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim() || "";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "";
-  const shouldCheckAdmin = Boolean(adminEmail && adminPassword);
 
   const state = await inspectDatabaseState(
     databaseUrl,
@@ -128,13 +128,13 @@ async function main() {
     runMedusa(["db:migrate"], apiDir);
   }
 
-  if (!state.sellerSeeded) {
+  if (shouldSeedDemoData && !state.sellerSeeded) {
     const target = resolveMedusaExecTarget();
     console.log(
       `[seed-if-needed] Seeding demo marketplace data via ${target.scriptPath}...`
     );
     runMedusa(["exec", target.scriptPath], target.cwd);
-  } else {
+  } else if (shouldSeedDemoData) {
     console.log("[seed-if-needed] Demo sellers already exist; skipping seed.");
   }
 

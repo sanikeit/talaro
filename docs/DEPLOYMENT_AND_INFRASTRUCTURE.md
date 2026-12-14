@@ -71,6 +71,13 @@ Click on your backend service (`2ca49421-d9c0-4f11-8665-832ccbbb1752`) and open 
    AUTH_CORS=*
    STOREFRONT_URL=https://talaro.intellicraft.studio
    ```
+3. Create the first administrator without enabling demo data:
+   ```env
+   SEED_ADMIN_EMAIL=your-admin-email
+   SEED_ADMIN_PASSWORD=use-a-unique-long-password
+   ```
+   On the next deploy, the API creates that administrator only if it is absent.
+   Do not set `AUTO_SEED=true` in production.
 
 #### Step 3: Configure Build & Start Commands (Settings Tab)
 In your backend service, switch to the **Settings** tab:
