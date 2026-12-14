@@ -7,12 +7,21 @@ import {
   AvailabilityBadge,
   AvailabilityReportButton,
 } from "@/components/common/availability-badge";
+import {
+  formatListingPrice,
+  ListingAttributes,
+  type PriceMode,
+} from "@/components/common/listing-display";
 
 export interface SearchProduct {
   id: string;
   title: string;
   thumbnail: string | null;
   description: string | null;
+  category?: { id: string; label: string } | null;
+  attributes?: Record<string, string>;
+  price_mode?: PriceMode;
+  price_amount?: number | null;
   is_held?: boolean;
   seller: {
     id: string;
@@ -44,24 +53,13 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
     ? buildProductEnquiryLink(phone, product.title, seller.name)
     : null;
 
-  const prices = (product.offers || [])
-    .map((o) => o.price)
-    .filter((p) => typeof p === "number" && !isNaN(p));
-
-  const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
   const primaryOffer = product.offers?.[0];
   const canHold = Boolean(primaryOffer?.id);
-  let priceDisplay: string;
-  if (prices.length > 0) {
-    const maxPrice = Math.max(...prices);
-    if (minPrice === maxPrice) {
-      priceDisplay = `₹${minPrice.toLocaleString("en-IN")}`;
-    } else {
-      priceDisplay = `₹${minPrice.toLocaleString("en-IN")} – ₹${maxPrice.toLocaleString("en-IN")}`;
-    }
-  } else {
-    priceDisplay = "Price on request";
-  }
+  const priceDisplay = formatListingPrice(
+    product.price_amount ?? primaryOffer?.price ?? null,
+    product.price_mode || "on_request"
+  );
+  const minPrice = primaryOffer?.price ?? 0;
 
   return (
     <article className="talaro-card talaro-card-interactive group overflow-hidden flex flex-col justify-between">
@@ -98,6 +96,8 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
           >
             {product.title}
           </h3>
+
+          <ListingAttributes attributes={product.attributes} />
 
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-lg font-bold text-price tabular-nums tracking-tight">
@@ -148,7 +148,7 @@ export function SearchResultCard({ product }: SearchResultCardProps) {
             offerId={primaryOffer?.id || ""}
             productTitle={product.title}
             productThumbnail={product.thumbnail}
-            price={minPrice}
+            price={product.price_amount ?? minPrice}
             sellerName={seller.name}
             sellerCity={seller.city}
             isHeld={!canHold || product.is_held}

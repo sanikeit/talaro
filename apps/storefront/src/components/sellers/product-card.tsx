@@ -6,6 +6,11 @@ import {
   AvailabilityBadge,
   AvailabilityReportButton,
 } from "@/components/common/availability-badge";
+import {
+  formatListingPrice,
+  ListingAttributes,
+  type PriceMode,
+} from "@/components/common/listing-display";
 
 export interface ProductItem {
   id: string;
@@ -16,6 +21,10 @@ export interface ProductItem {
   min_price: number;
   max_price: number;
   currency: string;
+  category?: { id: string; label: string } | null;
+  attributes?: Record<string, string>;
+  price_mode?: PriceMode;
+  price_amount?: number | null;
   offers?: Array<{
     id: string;
     price: number;
@@ -44,18 +53,10 @@ export function ProductCard({ product, seller }: ProductCardProps) {
     ? buildProductEnquiryLink(phone, product.title, seller.name)
     : null;
 
-  let priceDisplay: string;
-  if (product.min_price && product.max_price) {
-    if (product.min_price === product.max_price) {
-      priceDisplay = `₹${product.min_price.toLocaleString("en-IN")}`;
-    } else {
-      priceDisplay = `₹${product.min_price.toLocaleString("en-IN")} – ₹${product.max_price.toLocaleString("en-IN")}`;
-    }
-  } else if (product.min_price && product.min_price > 0) {
-    priceDisplay = `₹${product.min_price.toLocaleString("en-IN")}`;
-  } else {
-    priceDisplay = "Price on request";
-  }
+  const priceDisplay = formatListingPrice(
+    product.price_amount ?? product.offers?.[0]?.price ?? null,
+    product.price_mode || "on_request"
+  );
 
   const variantsLabel =
     product.variants_count === 1
@@ -106,6 +107,8 @@ export function ProductCard({ product, seller }: ProductCardProps) {
             </span>
           </div>
 
+          <ListingAttributes attributes={product.attributes} />
+
           <div className="mt-2.5 flex items-center gap-2 flex-wrap text-xs text-ink-secondary">
             <span className="rounded-pill border border-border bg-component-primary px-2.5 py-0.5 font-medium">
               {variantsLabel}
@@ -141,7 +144,7 @@ export function ProductCard({ product, seller }: ProductCardProps) {
             offerId={primaryOffer?.id || ""}
             productTitle={product.title}
             productThumbnail={product.thumbnail}
-            price={product.min_price || 0}
+            price={product.price_amount ?? product.min_price ?? 0}
             sellerName={seller.name}
             isHeld={!canHold || product.is_held}
           />

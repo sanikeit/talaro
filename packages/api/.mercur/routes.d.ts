@@ -931,6 +931,7 @@ export type Routes = typeof import("../src/api/route") & {
         };
         stores: typeof import("@mercurjs/core/api/vendor/stores/route");
         uploads: typeof import("@mercurjs/core/api/vendor/uploads/route");
+        availability: typeof import("../src/api/vendor/availability/route");
         holds: typeof import("../src/api/vendor/holds/route") & {
             $id: {
                 confirm: typeof import("../src/api/vendor/holds/[id]/confirm/route");
@@ -939,6 +940,10 @@ export type Routes = typeof import("../src/api/route") & {
             };
         };
         invites: typeof import("../src/api/vendor/invites/route");
+        listings: typeof import("../src/api/vendor/listings/route") & {
+            $id: typeof import("../src/api/vendor/listings/[id]/route");
+            templates: typeof import("../src/api/vendor/listings/templates/route");
+        };
     };
     health: typeof import("../src/api/health/route");
     public: {
@@ -948,6 +953,11 @@ export type Routes = typeof import("../src/api/route") & {
             };
             action: {
                 $sellerToken: typeof import("../src/api/public/holds/action/[seller_token]/route");
+            };
+        };
+        offers: {
+            $offerId: {
+                reportUnavailable: typeof import("../src/api/public/offers/[offer_id]/report-unavailable/route");
             };
         };
         products: typeof import("../src/api/public/products/route");
