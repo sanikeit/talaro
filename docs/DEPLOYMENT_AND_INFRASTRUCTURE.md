@@ -78,17 +78,11 @@ In your backend service, switch to the **Settings** tab:
 2. **Root Directory:** Leave empty (uses repo root where `railway.json` and `turbo.json` reside).
 3. **Build Settings:**
    - **Builder:** `NIXPACKS` (or select `DOCKERFILE` if you prefer the Docker build).
-   - **Custom Build Command:** (leave empty; `railway.json` + `nixpacks.toml` own this):
-     ```bash
-     export PATH="$HOME/.bun/bin:$PATH" && bun run build
-     ```
-   - **Runtime:** Nixpacks installs Bun **1.4.5** and runs `bun install --frozen-lockfile`.
+   - **Custom Build Command:** Leave empty. `railway.json` + `nixpacks.toml` run the build.
+   - **Runtime:** Nixpacks installs Bun **1.4.5** at `/usr/bin/bun`, then runs `bun install --frozen-lockfile`.
      The Railway build command must not run `bun install` again.
 4. **Deploy Settings:**
-   - **Custom Start Command:**
-     ```bash
-     export PATH="$HOME/.bun/bin:$PATH" && cd packages/api && bun x medusa db:migrate && bun run start
-     ```
+   - **Custom Start Command:** Leave empty. `railway.json` runs the migration and starts the API.
    - **Healthcheck Path:** `/health`
    - **Healthcheck Timeout:** `300` seconds
 
