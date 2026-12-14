@@ -16,6 +16,7 @@ export interface ProductItem {
   id: string;
   title: string;
   thumbnail: string | null;
+  image_url?: string | null;
   variants_count: number;
   offers_count: number;
   min_price: number;
@@ -70,7 +71,7 @@ export function ProductCard({ product, seller }: ProductCardProps) {
       <div>
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-component-primary flex items-center justify-center">
           <ResilientImage
-            src={product.thumbnail}
+            src={product.thumbnail || product.image_url}
             alt={product.title}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             fallback={

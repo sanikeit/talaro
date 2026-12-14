@@ -36,7 +36,7 @@ export async function importListingFromUrl(
   const listing = formatted.listing
   const service = importService(container)
 
-  await service.createSourceRecords([
+  const [sourceRecord] = await service.createSourceRecords([
     {
       seller_id: sellerId,
       source_url: listing.source_url,
@@ -71,12 +71,12 @@ export async function importListingFromUrl(
       description: listing.description,
       image_url: listing.image_url,
       source_image_url: listing.image_url,
+      source_record_id: sourceRecord.id,
       attributes: listing.attributes,
       price_mode: listing.price_mode,
       price_amount: listing.price_amount,
       source_price_text: listing.source_price_text,
       source_currency: listing.source_currency,
-      raw_text: listing.raw_text,
       warnings: [
         ...listing.warnings,
         ...(formatted.warning ? [formatted.warning] : []),
@@ -122,9 +122,14 @@ export async function approveImportDraft(
   // Import the image into Talaro-owned storage only after the seller has
   // approved the draft. Never publish a source hotlink.
   let imageUrl = draftInput.image_url
+  let thumbnailUrl: string | null = null
+  let imageAssetId: string | null = null
   if (imageUrl && !isTalaroHostedUrl(imageUrl)) {
     try {
-      imageUrl = (await mirrorRemoteImage(container, imageUrl)).url
+      const mirrored = await mirrorRemoteImage(container, imageUrl)
+      imageUrl = mirrored.url
+      thumbnailUrl = mirrored.thumbnail_url
+      imageAssetId = mirrored.asset_id
     } catch (error) {
       throw new Error(
         `Could not copy the product image to Talaro: ${
@@ -133,7 +138,11 @@ export async function approveImportDraft(
       )
     }
   }
-  const input: QuickListingInput = { ...draftInput, image_url: imageUrl }
+  const input: QuickListingInput = {
+    ...draftInput,
+    image_url: imageUrl,
+    thumbnail_url: thumbnailUrl,
+  }
 
   const result = await createQuickListing(container, sellerId, memberId, input)
   await service.updateImportDrafts([
@@ -144,6 +153,8 @@ export async function approveImportDraft(
       category_id: input.category_id,
       description: input.description,
       image_url: input.image_url,
+      thumbnail_url: input.thumbnail_url ?? null,
+      image_asset_id: imageAssetId,
       source_image_url: draft.source_image_url || draft.image_url || null,
       attributes: input.attributes,
       price_mode: input.price_mode,

@@ -89,6 +89,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       id: string;
       title: string;
       thumbnail: string | null;
+      image_url: string | null;
       variants_count: number;
       offers_count: number;
       prices: { amount: number; currency: string }[];
@@ -136,7 +137,8 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       entry = {
         id: prod.id,
         title: prod.title || "",
-        thumbnail: prod.thumbnail || null,
+        thumbnail: metadata.thumbnail || prod.thumbnail || null,
+        image_url: prod.thumbnail || null,
         variants_count: Array.isArray(prod.variants) ? prod.variants.length : 1,
         offers_count: 0,
         prices: [],
@@ -180,6 +182,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       id: p.id,
       title: p.title,
       thumbnail: p.thumbnail,
+      image_url: p.image_url,
       variants_count: p.variants_count,
       offers_count: p.offers_count,
       offers: p.offers,

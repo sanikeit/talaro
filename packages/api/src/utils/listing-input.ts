@@ -12,6 +12,7 @@ export type QuickListingInput = {
   category_id: string
   description: string | null
   image_url: string | null
+  thumbnail_url?: string | null
   attributes: Record<string, string>
   price_mode: PriceMode
   price_amount: number | null
@@ -73,6 +74,10 @@ export function validateListingInput(body: any): QuickListingInput {
     category_id: categoryId,
     description,
     image_url: imageUrlRaw || null,
+    thumbnail_url:
+      typeof body?.thumbnail_url === "string" && body.thumbnail_url.trim()
+        ? body.thumbnail_url.trim().slice(0, 2000)
+        : null,
     attributes,
     price_mode: priceMode,
     price_amount: priceAmount,
@@ -84,6 +89,7 @@ export function listingMetadata(input: QuickListingInput) {
     talaro_listing: true,
     talaro_category: input.category_id,
     talaro_attributes: input.attributes,
+    talaro_thumbnail: input.thumbnail_url ?? null,
     price_mode: input.price_mode,
     price_amount: input.price_amount,
   }
