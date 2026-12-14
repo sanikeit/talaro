@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react"
 import { useLoaderData, useRevalidator } from "react-router-dom"
 import { getAuthHeaders } from "@mercurjs/vendor"
+import { Alert, Button, Container, Heading, Input, Text } from "@medusajs/ui"
 
 // This route is reached from the Products page's "Add product" action. Keeping
 // it out of the sidebar prevents two competing catalog destinations.
@@ -63,6 +64,21 @@ const PRICE_MODES = [
   { value: "on_request", label: "Price on request" },
 ]
 
+function cleanProductUrl(value: string): string | null {
+  // Product links pasted from JSON, Markdown, or a shell sometimes escape the
+  // protocol as `https\://`. Accept that harmless representation, but keep the
+  // request strictly limited to public HTTP(S) URLs.
+  const cleaned = value.trim().replace(/^(https?):\\+\/+?/i, "$1://")
+  try {
+    const url = new URL(cleaned)
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.toString()
+      : null
+  } catch {
+    return null
+  }
+}
+
 export default function QuickListingPage() {
   const { categories, attributes: attributeLabels } =
     useLoaderData() as TemplatesResponse
@@ -108,6 +124,11 @@ export default function QuickListingPage() {
   }
 
   const importFromLink = async () => {
+    const url = cleanProductUrl(importUrl)
+    if (!url) {
+      setError("Paste a complete product link that starts with https:// or http://.")
+      return
+    }
     setImporting(true)
     setError(null)
     setMessage(null)
@@ -115,7 +136,7 @@ export default function QuickListingPage() {
       const response = await api("/vendor/listings/import-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: importUrl }),
+        body: JSON.stringify({ url }),
       })
       const data = (await response.json()) as ImportResponse
       if (!response.ok) {
@@ -191,75 +212,84 @@ export default function QuickListingPage() {
   }
 
   return (
-    <div className="p-6">
+    <div className="mx-auto max-w-4xl px-6 py-8">
       <div className="mb-6">
-        <h1 className="text-xl font-semibold">Add a product</h1>
-        <p className="mt-1 max-w-2xl text-sm text-ui-fg-subtle">
-          Start with a product link, or fill the basics manually. Imported data
-          is only a draft—review it before publishing. Scraped prices and stock
-          are not owner-confirmed availability.
-        </p>
+        <Heading level="h1">New listing</Heading>
+        <Text size="small" className="mt-1 text-ui-fg-subtle">
+          Add the product details buyers need before they visit your shop.
+        </Text>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md border border-ui-border-error p-3 text-sm text-ui-fg-error">
+        <Alert variant="error" className="mb-4">
           {error}
-        </div>
+        </Alert>
       )}
       {message && (
-        <div className="mb-4 rounded-md border border-ui-border-success p-3 text-sm">
+        <Alert variant="success" className="mb-4">
           {message}
-        </div>
+        </Alert>
       )}
 
-      <div className="mb-6 max-w-3xl rounded-lg border border-dashed p-4">
-        <h2 className="text-sm font-semibold">Import from a product link</h2>
-        <p className="mb-3 mt-1 text-xs text-ui-fg-subtle">
-          We extract title, image, category and useful specifications. You must
-          confirm the final details before saving.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            type="url"
+      <Container className="mb-6 divide-y p-0">
+        <div className="px-6 py-4">
+          <Heading level="h2">Import from a product link</Heading>
+          <Text size="small" className="mt-1 text-ui-fg-subtle">
+            Optional. We will prefill the listing; you review and save it.
+          </Text>
+        </div>
+        <div className="flex flex-col gap-3 px-6 py-4 sm:flex-row">
+          <Input
+            type="text"
             value={importUrl}
             onChange={(event) => setImportUrl(event.target.value)}
-            className="min-h-10 flex-1 rounded-md border bg-ui-bg-field px-3 text-sm"
-            placeholder="https://supplier.example/product"
+            className="flex-1"
+            placeholder="https://example.com/product"
+            aria-label="Product link"
           />
-          <button
+          <Button
             type="button"
             onClick={() => void importFromLink()}
             disabled={importing || !importUrl.trim()}
-            className="min-h-10 rounded-md border bg-ui-bg-base px-4 text-sm font-medium hover:bg-ui-bg-base-hover disabled:opacity-50"
+            isLoading={importing}
           >
-            {importing ? "Importing…" : "Import"}
-          </button>
+            Import details
+          </Button>
         </div>
         {draft && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ui-fg-subtle">
+          <div className="flex flex-wrap items-center gap-2 px-6 py-3 text-xs text-ui-fg-subtle">
             <span>
               Draft from {new URL(draft.source_url || "https://example.com").hostname}
               {extractor ? ` · ${extractor}` : ""}
             </span>
-            <button
+            <Button
               type="button"
               onClick={() => void discardDraft()}
-              className="underline hover:text-ui-fg-base"
+              variant="transparent"
+              size="small"
             >
               Discard draft
-            </button>
+            </Button>
           </div>
         )}
         {draft?.warnings?.length ? (
-          <ul className="mt-2 list-disc pl-5 text-xs text-ui-fg-subtle">
+          <ul className="list-disc px-10 pb-4 text-xs text-ui-fg-subtle">
             {draft.warnings.map((warning, index) => (
               <li key={`${warning}-${index}`}>{warning}</li>
             ))}
           </ul>
         ) : null}
-      </div>
+      </Container>
 
-      <form onSubmit={submit} className="max-w-3xl space-y-5">
+      <form onSubmit={submit}>
+        <Container className="divide-y p-0">
+          <div className="px-6 py-4">
+            <Heading level="h2">Listing details</Heading>
+            <Text size="small" className="mt-1 text-ui-fg-subtle">
+              Fields marked with an asterisk are required.
+            </Text>
+          </div>
+          <div className="space-y-5 px-6 py-6">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium">Product name *</span>
@@ -267,7 +297,7 @@ export default function QuickListingPage() {
               required
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+              className="w-full"
               placeholder="e.g. Bosch GSB 600 drill"
             />
           </label>
@@ -281,7 +311,7 @@ export default function QuickListingPage() {
                 setCategoryId(event.target.value)
                 setValues({})
               }}
-              className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+              className="min-h-10 w-full rounded-md border bg-ui-bg-field px-3"
             >
               {categories.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -298,7 +328,7 @@ export default function QuickListingPage() {
             type="url"
             value={imageUrl}
             onChange={(event) => setImageUrl(event.target.value)}
-            className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+            className="w-full"
             placeholder="https://…"
           />
         </label>
@@ -308,7 +338,7 @@ export default function QuickListingPage() {
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            className="min-h-24 rounded-md border bg-ui-bg-field px-3 py-2"
+            className="min-h-24 w-full rounded-md border bg-ui-bg-field px-3 py-2"
             placeholder="What should a buyer know before visiting?"
           />
         </label>
@@ -319,7 +349,7 @@ export default function QuickListingPage() {
             <select
               value={priceMode}
               onChange={(event) => setPriceMode(event.target.value)}
-              className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+              className="min-h-10 w-full rounded-md border bg-ui-bg-field px-3"
             >
               {PRICE_MODES.map((mode) => (
                 <option key={mode.value} value={mode.value}>
@@ -338,7 +368,7 @@ export default function QuickListingPage() {
                 step="0.01"
                 value={priceAmount}
                 onChange={(event) => setPriceAmount(event.target.value)}
-                className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+                className="w-full"
                 placeholder="e.g. 2499"
               />
             </label>
@@ -366,7 +396,7 @@ export default function QuickListingPage() {
                         [key]: event.target.value,
                       }))
                     }
-                    className="min-h-10 rounded-md border bg-ui-bg-field px-3"
+                    className="w-full"
                     placeholder="Optional"
                   />
                 </label>
@@ -375,13 +405,16 @@ export default function QuickListingPage() {
           </fieldset>
         )}
 
-        <button
+        <div className="flex justify-end border-t pt-5">
+        <Button
           type="submit"
-          disabled={saving}
-          className="min-h-10 rounded-md bg-ui-button-inverted px-5 text-sm font-medium text-ui-fg-on-inverted disabled:opacity-50"
+          isLoading={saving}
         >
-          {saving ? "Saving…" : draft ? "Approve & save listing" : "Save listing"}
-        </button>
+          {draft ? "Save listing" : "Create listing"}
+        </Button>
+        </div>
+          </div>
+        </Container>
       </form>
     </div>
   )

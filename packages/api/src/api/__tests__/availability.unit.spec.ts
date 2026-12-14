@@ -215,7 +215,14 @@ describe("vendor availability", () => {
       },
       [ContainerRegistrationKeys.QUERY]: {
         graph: jest.fn().mockResolvedValue({
-          data: [{ id: "offer_1", sku: "SKU-1", product: { title: "Shoe" } }],
+          data: [
+            {
+              id: "offer_1",
+              sku: "SKU-1",
+              metadata: { talaro_listing: true },
+              product: { title: "Shoe" },
+            },
+          ],
         }),
       },
     })
@@ -230,6 +237,52 @@ describe("vendor availability", () => {
         }),
       ],
     })
+  })
+
+  test("keeps the dashboard usable while availability records are unavailable", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined)
+    const req = request({
+      [AVAILABILITY_MODULE]: {
+        listOfferAvailabilities: jest
+          .fn()
+          .mockRejectedValue(new Error("relation offer_availability does not exist")),
+      },
+      [ContainerRegistrationKeys.QUERY]: {
+        graph: jest.fn().mockResolvedValue({
+          data: [
+            {
+              id: "offer_1",
+              metadata: { talaro_listing: true },
+              product: { title: "Shoe" },
+            },
+          ],
+        }),
+      },
+    })
+    const res = response()
+
+    await sellerAvailability(req, res)
+
+    expect(res.json).toHaveBeenCalledWith({
+      availability: [expect.objectContaining({ offer_id: "offer_1", state: "red" })],
+    })
+    errorSpy.mockRestore()
+  })
+
+  test("does not present generic demo offers as seller listings", async () => {
+    const req = request({
+      [AVAILABILITY_MODULE]: { listOfferAvailabilities: jest.fn().mockResolvedValue([]) },
+      [ContainerRegistrationKeys.QUERY]: {
+        graph: jest.fn().mockResolvedValue({
+          data: [{ id: "demo_offer", product: { title: "Demo shoe" } }],
+        }),
+      },
+    })
+    const res = response()
+
+    await sellerAvailability(req, res)
+
+    expect(res.json).toHaveBeenCalledWith({ availability: [] })
   })
 })
 
