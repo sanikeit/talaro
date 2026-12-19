@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "check-types": "next typegen && tsc --noEmit --pretty false",
-    "test:connector": "bun test tests/offer-contact.test.jsx && node scripts/verify-connector-only.mjs"
+    "test:connector": "bun test tests/offer-contact.test.jsx && node scripts/verify-connector-only.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.1",

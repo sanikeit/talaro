@@ -3,6 +3,18 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { SellerCard, SellerData } from "@/components/sellers/seller-card";
 import { SearchResultCard, SearchProduct } from "@/components/search/search-result-card";
 
+function isSearchProduct(value: unknown): value is SearchProduct {
+  if (!value || typeof value !== "object") return false;
+
+  const product = value as Partial<SearchProduct>;
+  return (
+    typeof product.id === "string" &&
+    typeof product.title === "string" &&
+    Boolean(product.seller && typeof product.seller.id === "string") &&
+    Array.isArray(product.offers)
+  );
+}
+
 async function fetchFeaturedData(): Promise<{
   sellers: SellerData[];
   products: SearchProduct[];
@@ -26,7 +38,9 @@ async function fetchFeaturedData(): Promise<{
 
     return {
       sellers: Array.isArray(sellersJson?.sellers) ? sellersJson.sellers : [],
-      products: Array.isArray(productsJson?.products) ? productsJson.products : [],
+      products: Array.isArray(productsJson?.products)
+        ? productsJson.products.filter(isSearchProduct)
+        : [],
     };
   } catch {
     return { sellers: [], products: [] };

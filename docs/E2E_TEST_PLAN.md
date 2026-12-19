@@ -6,7 +6,7 @@ This plan follows the product's connector-only model. A buyer discovers a local 
 
 | Layer | Purpose | Command |
 | --- | --- | --- |
-| Browser UI contract | Verifies that a signed-in seller can complete visible UI flows and that each interaction makes the right API call. The API is mocked at the browser boundary. | `cd apps/vendor && bun run test:e2e` |
+| Browser UI contract | Verifies the visible seller, administrator, and buyer journeys. The API is mocked at the browser boundary, so the suite is deterministic and never contacts Railway or a retailer. | `cd apps/vendor && bun run test:e2e`, `cd apps/admin && bun run test:e2e`, `cd apps/storefront && bun run test:e2e` |
 | API unit and workflow tests | Verifies validation, ownership, state transitions, catalog filtering, availability, holds, and import handling. | `cd packages/api && bun test` |
 | Seeded system test | Runs the browser against a disposable Medusa database and a running API. It proves cross-service persistence and must never target Railway production. | CI-only, after a disposable database fixture is added. |
 
@@ -25,6 +25,17 @@ Browser mocks are deliberate: retailer scraping and database seeds are nondeterm
 7. Confirm a courtesy hold and filter it by its new state.
 
 The import case also checks Markdown links and escaped HTTP(S) protocols because product URLs are commonly pasted from messages or JSON.
+
+`apps/admin/e2e/admin-flows.spec.ts` covers these administrator journeys:
+
+1. Approve a pending seller application, remove it from the pending queue, and show its single-use invite code.
+2. Require a moderation reason before hiding a listing, then submit the correct moderation payload.
+
+`apps/storefront/e2e/storefront-flows.spec.ts` covers these buyer and applicant journeys:
+
+1. Discover a verified local shop, visit its storefront, see published inventory, use the seller WhatsApp contact link, and search the same stock by city.
+2. Request a 24-hour courtesy hold and load the resulting buyer pass without any cart or payment step.
+3. See inline validation on an incomplete seller application, then submit valid storefront proof and receive a confirmation.
 
 ## Required seeded system journeys
 
