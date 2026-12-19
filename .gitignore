@@ -32,6 +32,8 @@ dist/
 
 # Testing & Coverage
 coverage/
+playwright-report/
+test-results/
 
 # Logs & Debug
 *.log

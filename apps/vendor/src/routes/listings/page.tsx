@@ -68,11 +68,12 @@ function cleanProductUrl(value: string): string | null {
   // Product links pasted from JSON, Markdown, or a shell sometimes escape the
   // protocol as `https\://`. Accept that harmless representation, but keep the
   // request strictly limited to public HTTP(S) URLs.
-  const markdownLink = value.trim().match(/^\[[^\]]*\]\((https?:\/\/[^\s)]+)\)$/i)
-  const cleaned = (markdownLink?.[1] ?? value)
+  const normalized = value
     .trim()
-    .replace(/^(https?):\\+\/+?/i, "$1://")
+    .replace(/(https?)\\?:\\?(?:\\?\/){2,}/i, "$1://")
     .replace(/\\([?&=_])/g, "$1")
+  const markdownLink = normalized.match(/^\[[^\]]*\]\((https?:\/\/[^\s)]+)\)$/i)
+  const cleaned = (markdownLink?.[1] ?? normalized).trim()
   try {
     const url = new URL(cleaned)
     return url.protocol === "https:" || url.protocol === "http:"
