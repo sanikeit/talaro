@@ -83,14 +83,6 @@ function cleanProductUrl(value: string): string | null {
   }
 }
 
-function isAmazonProductUrl(url: string): boolean {
-  try {
-    return /(^|\.)amazon\.[a-z.]+$/i.test(new URL(url).hostname)
-  } catch {
-    return false
-  }
-}
-
 export default function QuickListingPage() {
   const { categories, attributes: attributeLabels } =
     useLoaderData() as TemplatesResponse
@@ -113,6 +105,7 @@ export default function QuickListingPage() {
   const [capturing, setCapturing] = useState(false)
   const [capture, setCapture] = useState<string | null>(null)
   const [captureError, setCaptureError] = useState<string | null>(null)
+  const [showCaptureHelp, setShowCaptureHelp] = useState(false)
 
   const category = useMemo(
     () => categories.find((item) => item.id === categoryId) ?? categories[0],
@@ -188,19 +181,10 @@ export default function QuickListingPage() {
       setError("Paste a complete product link that starts with https:// or http://.")
       return
     }
-    if (isAmazonProductUrl(url)) {
-      // This call happens directly from the seller's click, so browsers allow
-      // the new tab without treating it as an unsolicited popup. We cannot
-      // read the page, but the seller can complete any verification there and
-      // return to use the explicit screen-capture picker.
-      window.open(url, "_blank", "noopener,noreferrer")
-      setError(null)
-      setMessage("The product page opened in a new tab. Return here and capture it when you are ready.")
-      return
-    }
     setImporting(true)
     setError(null)
     setMessage(null)
+    setShowCaptureHelp(false)
     try {
       const response = await api("/vendor/listings/import-url", {
         method: "POST",
@@ -215,6 +199,7 @@ export default function QuickListingPage() {
       setExtractor(data.extractor)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not import product")
+      setShowCaptureHelp(true)
     } finally {
       setImporting(false)
     }
@@ -350,12 +335,12 @@ export default function QuickListingPage() {
         ) : null}
       </Container>
 
-      {sourceUrl && !draft ? (
+      {sourceUrl && showCaptureHelp && !draft ? (
         <Container className="mb-6 divide-y p-0">
           <div className="px-6 py-4">
-            <Heading level="h2">Capture product details</Heading>
+            <Heading level="h2">Import needs your help</Heading>
             <Text size="small" className="mt-1 text-ui-fg-subtle">
-              Open the source page, complete any verification there, then capture the visible product details as a reference while filling this form.
+              Open the product page, then capture the visible details as a reference while completing the listing.
             </Text>
           </div>
           <div className="flex flex-wrap items-center gap-3 px-6 py-4">
